@@ -972,9 +972,8 @@ export function EngineeringPage() {
             }}
             className="flex items-center gap-3 group"
           >
-            <div className="h-11 w-11 rounded-xl bg-[#18181B] flex items-center justify-center text-[#F59E0B] shadow-sm">
-              <Compass className="w-6 h-6" />
-            </div>
+            <img src="/logo-geoconsult.png" alt="Logo Geoconsult S.A." className="h-11 w-auto object-contain" />
+
             <div>
               <span className="font-extrabold text-[#18181B] text-lg sm:text-xl tracking-tight leading-none block">
                 GEOCONSULT <span className="text-[#F59E0B]">S.A.</span>
@@ -1645,9 +1644,8 @@ export function EngineeringPage() {
         <div className="max-w-7xl mx-auto">
           <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-[#3F3F46]">
             <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-[#27272A] border border-[#3F3F46] flex items-center justify-center text-[#F59E0B]">
-                <Compass className="w-5 h-5" />
-              </div>
+            <img src="/logo-geoconsult.png" alt="Logo Geoconsult S.A." className="h-10 w-auto object-contain rounded-lg bg-white p-1" />
+
               <div>
                 <p className="font-extrabold text-white text-lg">
                   GEOCONSULT S.A. – Ingenieros Consultores
