@@ -28,10 +28,13 @@ import {
 } from "lucide-react";
 
 interface HeroSlide {
-  id: string;
+  id: "puente" | "autopista" | "ferrocarril" | "construccion";
   tag: string;
   imageUrl: string;
   imageAlt: string;
+  calloutTop: string;
+  calloutLeft: string;
+  calloutRight: string;
 }
 
 interface SectorCardItem {
@@ -81,32 +84,44 @@ const GOOGLE_MAPS_EMBED = `https://maps.google.com/maps?q=${encodeURIComponent(
 
 const HERO_SLIDES: HeroSlide[] = [
   {
-    id: "puente-transito",
+    id: "puente",
     tag: "PUENTES Y VIADUCTOS DE GRAN LUZ",
     imageUrl:
       "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?auto=format&fit=crop&w=2200&q=85",
-    imageAlt: "Puente moderno de gran luz con tránsito vehicular",
+    imageAlt: "Puente moderno con tránsito vehicular",
+    calloutTop: "LUZ CENTRAL +120m",
+    calloutLeft: "NIVEL 01 · TABLERO VIAL",
+    calloutRight: "CIMENTACIÓN OK",
   },
   {
-    id: "autopista-intercambio",
+    id: "autopista",
     tag: "AUTOPISTAS E INTERCAMBIOS VIALES",
     imageUrl:
       "https://images.unsplash.com/photo-1465447142348-e9952c393450?auto=format&fit=crop&w=2200&q=85",
-    imageAlt: "Autopista e intercambio vial multinivel",
+    imageAlt: "Autopista e intercambio vial real",
+    calloutTop: "RADIO CURVATURA R=450m",
+    calloutLeft: "NIVEL 02 · INTERCAMBIO VIAL",
+    calloutRight: "TRAZADO GEOMÉTRICO OK",
   },
   {
-    id: "infraestructura-ferroviaria",
+    id: "ferrocarril",
     tag: "FERROCARRILES Y TRANSPORTE MASIVO",
     imageUrl:
       "https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=2200&q=85",
     imageAlt: "Infraestructura ferroviaria y tren moderno",
+    calloutTop: "TROCHA ESTÁNDAR · 1,435mm",
+    calloutLeft: "EJE FERROVIARIO · TÚNEL",
+    calloutRight: "SEÑALIZACIÓN OK",
   },
   {
-    id: "construccion-gruas",
+    id: "construccion",
     tag: "SUPERVISIÓN Y CONSTRUCCIÓN DE OBRA",
     imageUrl:
       "https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=2200&q=85",
     imageAlt: "Construcción de puente y grúas de ingeniería civil",
+    calloutTop: "ALTURA DE GRÚA +85m",
+    calloutLeft: "IZAJE ESTRUCTURAL · OBRA",
+    calloutRight: "CONTROL DE CALIDAD OK",
   },
 ];
 
@@ -129,7 +144,7 @@ const SECTORS_LIST: SectorCardItem[] = [
     quoterCategory: "Carreteras / Puentes",
     imageUrl:
       "https://images.unsplash.com/photo-1465447142348-e9952c393450?auto=format&fit=crop&w=1200&q=80",
-    imageAlt: "Autopista e intercambio vial de ingeniería civil",
+    imageAlt: "Carreteras y autopistas de ingeniería civil",
     iconKey: "roads",
   },
   {
@@ -138,7 +153,7 @@ const SECTORS_LIST: SectorCardItem[] = [
     title: "Puentes",
     description:
       "Estructuras de gran luz, viaductos urbanos, cimentaciones profundas y reforzamiento sísmico.",
-    emblematicWork: "Puentes y Viaductos Red Vial Nacional",
+    emblematicWork: "Puentes Red Vial Nacional",
     quoterCategory: "Carreteras / Puentes",
     imageUrl:
       "https://images.unsplash.com/photo-1501594907352-04cda38ebc29?auto=format&fit=crop&w=1200&q=80",
@@ -155,7 +170,7 @@ const SECTORS_LIST: SectorCardItem[] = [
     quoterCategory: "Ferrocarriles / Transporte",
     imageUrl:
       "https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=1200&q=80",
-    imageAlt: "Infraestructura ferroviaria y metro",
+    imageAlt: "Ferrocarriles y Metro de Lima",
     iconKey: "rail",
   },
   {
@@ -190,7 +205,7 @@ const SECTORS_LIST: SectorCardItem[] = [
     title: "Aeropuertos",
     description:
       "Rehabilitación de pistas, plataformas y terminales bajo estándares internacionales OACI.",
-    emblematicWork: "Infraestructura Aeroportuaria CORPAC",
+    emblematicWork: "Aeropuertos Regionales CORPAC",
     quoterCategory: "Costos y Supervisión",
     imageUrl:
       "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1200&q=80",
@@ -216,7 +231,7 @@ const SECTORS_LIST: SectorCardItem[] = [
     title: "Medio Ambiente",
     description:
       "Estudios de Impacto Ambiental (EIA), gestión socioambiental y viabilidad sostenible de obras.",
-    emblematicWork: "Certificación Ambiental en Energía y Transporte",
+    emblematicWork: "Certificación Ambiental EIA",
     quoterCategory: "Costos y Supervisión",
     imageUrl:
       "https://images.unsplash.com/photo-1466611653911-95081537e5b7?auto=format&fit=crop&w=1200&q=80",
@@ -229,7 +244,7 @@ const SECTORS_LIST: SectorCardItem[] = [
     title: "Costos, Presupuestos y Supervisión",
     description:
       "Expedientes técnicos, ingeniería de valor, bases de licitación y control de calidad en obra.",
-    emblematicWork: "Licitaciones Públicas y Concesiones APP",
+    emblematicWork: "Licitaciones y Concesiones APP",
     quoterCategory: "Costos y Supervisión",
     imageUrl:
       "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1200&q=80",
@@ -242,7 +257,7 @@ const SECTORS_LIST: SectorCardItem[] = [
     title: "Transporte Urbano",
     description:
       "Corredores segregados de buses, semaforización inteligente y planificación de movilidad.",
-    emblematicWork: "Corredores Segregados PROTRANSPORTE",
+    emblematicWork: "Corredores PROTRANSPORTE",
     quoterCategory: "Ferrocarriles / Transporte",
     imageUrl:
       "https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?auto=format&fit=crop&w=1200&q=80",
@@ -312,33 +327,44 @@ function AnimatedStat({
   suffix = "",
   label,
   detail,
-  duration = 1500,
+  duration = 1200,
 }: AnimatedStatProps) {
   const [value, setValue] = useState<number>(startFrom);
   const [hasTriggered, setHasTriggered] = useState<boolean>(false);
   const boxRef = useRef<HTMLDivElement | null>(null);
 
+  // 1. Disparador por IntersectionObserver (threshold: 0.1) + respaldo automático
   useEffect(() => {
     const node = boxRef.current;
-    if (!node) return;
 
     const observer = new IntersectionObserver(
       (entries: IntersectionObserverEntry[]) => {
         entries.forEach((entry: IntersectionObserverEntry) => {
-          if (entry.isIntersecting && !hasTriggered) {
+          if (entry.isIntersecting) {
             setHasTriggered(true);
           }
         });
       },
-      { threshold: 0.25 }
+      { threshold: 0.1 }
     );
 
-    observer.observe(node);
+    if (node) {
+      observer.observe(node);
+    }
+
+    // Respaldo de 1500ms para garantizar que siempre inicie y llegue a su valor final
+    const backupTimer = window.setTimeout(() => {
+      setHasTriggered(true);
+      setValue(end);
+    }, 1500);
+
     return () => {
       observer.disconnect();
+      window.clearTimeout(backupTimer);
     };
-  }, [hasTriggered]);
+  }, [end]);
 
+  // 2. Animación rápida de conteo (1.2s) una vez activado
   useEffect(() => {
     if (!hasTriggered) return;
 
@@ -351,7 +377,7 @@ function AnimatedStat({
       }
       const elapsed = timestamp - startTime;
       const progress = Math.min(elapsed / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 4);
+      const eased = 1 - Math.pow(1 - progress, 3);
       const nextVal = Math.round(startFrom + (end - startFrom) * eased);
       setValue(nextVal);
 
@@ -387,15 +413,19 @@ function AnimatedStat({
 }
 
 export function EngineeringPage() {
-  // Custom Engineering Cursor State (Desktop only)
-  const [cursorPos, setCursorPos] = useState<{ x: number; y: number }>({
-    x: -100,
-    y: -100,
+  // Cursor Personalizado de Ingeniería / Constructor en escritorio
+  const [cursorTarget, setCursorTarget] = useState<{ x: number; y: number }>({
+    x: -120,
+    y: -120,
+  });
+  const [cursorSmooth, setCursorSmooth] = useState<{ x: number; y: number }>({
+    x: -120,
+    y: -120,
   });
   const [cursorVisible, setCursorVisible] = useState<boolean>(false);
   const [cursorInteractive, setCursorInteractive] = useState<boolean>(false);
 
-  // Hero Slider (4s) & Subtle Mouse Zoom/Pan
+  // Hero Slider automático (cada 4 segundos) + Zoom/Pan con el mouse
   const [heroSlideIndex, setHeroSlideIndex] = useState<number>(0);
   const [heroMouseOffset, setHeroMouseOffset] = useState<{
     x: number;
@@ -403,7 +433,7 @@ export function EngineeringPage() {
     hovered: boolean;
   }>({ x: 0, y: 0, hovered: false });
 
-  // Visual Quoter (3 Steps)
+  // Cotizador Visual B2B en 3 Pasos
   const [quoterStep, setQuoterStep] = useState<number>(1);
   const [selectedWorkType, setSelectedWorkType] = useState<string>(
     "Carreteras / Puentes"
@@ -415,11 +445,11 @@ export function EngineeringPage() {
   const [showSendPanel, setShowSendPanel] = useState<boolean>(false);
   const [copiedSuccess, setCopiedSuccess] = useState<boolean>(false);
 
-  // Global custom cursor listener on desktop
+  // Seguimiento del puntero para el cursor personalizado
   useEffect(() => {
     const handlePointerMove = (e: MouseEvent): void => {
-      setCursorPos({ x: e.clientX, y: e.clientY });
-      if (!cursorVisible) setCursorVisible(true);
+      setCursorTarget({ x: e.clientX, y: e.clientY });
+      setCursorVisible(true);
 
       const target = e.target as HTMLElement | null;
       if (target) {
@@ -440,9 +470,25 @@ export function EngineeringPage() {
       window.removeEventListener("mousemove", handlePointerMove);
       document.removeEventListener("mouseleave", handlePointerLeave);
     };
-  }, [cursorVisible]);
+  }, []);
 
-  // Hero automatic image rotation every 4 seconds
+  // Interpolación suave del cursor personalizado
+  useEffect(() => {
+    let rafId: number;
+    const followLoop = (): void => {
+      setCursorSmooth((prev: { x: number; y: number }) => ({
+        x: prev.x + (cursorTarget.x - prev.x) * 0.28,
+        y: prev.y + (cursorTarget.y - prev.y) * 0.28,
+      }));
+      rafId = window.requestAnimationFrame(followLoop);
+    };
+    rafId = window.requestAnimationFrame(followLoop);
+    return () => {
+      window.cancelAnimationFrame(rafId);
+    };
+  }, [cursorTarget]);
+
+  // Cambio automático de las 4 fotografías del Hero cada 4 segundos
   useEffect(() => {
     const interval = window.setInterval(() => {
       setHeroSlideIndex((prev: number) => (prev + 1) % HERO_SLIDES.length);
@@ -457,8 +503,8 @@ export function EngineeringPage() {
     const normX = (e.clientX - rect.left) / rect.width - 0.5;
     const normY = (e.clientY - rect.top) / rect.height - 0.5;
     setHeroMouseOffset({
-      x: -normX * 22,
-      y: -normY * 16,
+      x: -normX * 24,
+      y: -normY * 18,
       hovered: true,
     });
   };
@@ -575,60 +621,287 @@ export function EngineeringPage() {
     }
   };
 
+  const renderHeroSyncedBlueprint = (slideId: HeroSlide["id"]) => {
+    switch (slideId) {
+      case "puente":
+        return (
+          <svg
+            key="bp-puente"
+            className="w-full h-full opacity-85"
+            viewBox="0 0 1200 650"
+            preserveAspectRatio="xMidYMid slice"
+            fill="none"
+          >
+            {/* Línea de cota superior */}
+            <line
+              x1="210"
+              y1="95"
+              x2="990"
+              y2="95"
+              stroke="#F59E0B"
+              strokeWidth="1.4"
+              strokeDasharray="6 6"
+            />
+            <circle cx="210" cy="95" r="5" fill="#F59E0B" className="animate-node-pulse" />
+            <circle cx="990" cy="95" r="5" fill="#F59E0B" className="animate-node-pulse" />
+
+            {/* Pilonas Puente Atirantado */}
+            <path
+              d="M195 560 L210 130 L225 560"
+              stroke="#FFFFFF"
+              strokeWidth="2"
+              className="animate-svg-draw"
+            />
+            <path
+              d="M975 560 L990 130 L1005 560"
+              stroke="#FFFFFF"
+              strokeWidth="2"
+              className="animate-svg-draw"
+            />
+
+            {/* Tablero Principal */}
+            <line
+              x1="40"
+              y1="470"
+              x2="1160"
+              y2="470"
+              stroke="#F59E0B"
+              strokeWidth="2.4"
+              className="animate-svg-draw"
+            />
+            <line
+              x1="40"
+              y1="484"
+              x2="1160"
+              y2="484"
+              stroke="#FFFFFF"
+              strokeOpacity="0.6"
+              strokeWidth="1.2"
+              strokeDasharray="8 6"
+              className="animate-svg-draw"
+            />
+
+            {/* Tirantes en abanico */}
+            <line x1="210" y1="155" x2="95" y2="470" stroke="#F59E0B" strokeWidth="1.3" className="animate-svg-draw" />
+            <line x1="210" y1="180" x2="150" y2="470" stroke="#FFFFFF" strokeOpacity="0.7" strokeWidth="1.1" className="animate-svg-draw" />
+            <line x1="210" y1="155" x2="295" y2="470" stroke="#F59E0B" strokeWidth="1.3" className="animate-svg-draw" />
+            <line x1="210" y1="180" x2="375" y2="470" stroke="#FFFFFF" strokeOpacity="0.7" strokeWidth="1.1" className="animate-svg-draw" />
+
+            <line x1="990" y1="155" x2="1105" y2="470" stroke="#F59E0B" strokeWidth="1.3" className="animate-svg-draw" />
+            <line x1="990" y1="180" x2="1050" y2="470" stroke="#FFFFFF" strokeOpacity="0.7" strokeWidth="1.1" className="animate-svg-draw" />
+            <line x1="990" y1="155" x2="905" y2="470" stroke="#F59E0B" strokeWidth="1.3" className="animate-svg-draw" />
+            <line x1="990" y1="180" x2="825" y2="470" stroke="#FFFFFF" strokeOpacity="0.7" strokeWidth="1.1" className="animate-svg-draw" />
+
+            {/* Nodos circulares técnicos */}
+            <circle cx="210" cy="155" r="6" fill="#F59E0B" />
+            <circle cx="990" cy="155" r="6" fill="#F59E0B" />
+            <circle cx="295" cy="470" r="4.5" fill="#FFFFFF" />
+            <circle cx="905" cy="470" r="4.5" fill="#FFFFFF" />
+          </svg>
+        );
+
+      case "autopista":
+        return (
+          <svg
+            key="bp-autopista"
+            className="w-full h-full opacity-85"
+            viewBox="0 0 1200 650"
+            preserveAspectRatio="xMidYMid slice"
+            fill="none"
+          >
+            {/* Trazo vial curvo de autopista / intercambio multinivel */}
+            <path
+              d="M-40 530 C 260 510, 380 220, 620 220 C 860 220, 940 480, 1240 460"
+              stroke="#F59E0B"
+              strokeWidth="2.4"
+              className="animate-svg-draw"
+            />
+            <path
+              d="M-40 555 C 260 535, 380 245, 620 245 C 860 245, 940 505, 1240 485"
+              stroke="#FFFFFF"
+              strokeWidth="1.5"
+              strokeDasharray="10 8"
+              className="animate-svg-draw"
+            />
+            <path
+              d="M-40 580 C 260 560, 380 270, 620 270 C 860 270, 940 530, 1240 510"
+              stroke="#F59E0B"
+              strokeOpacity="0.75"
+              strokeWidth="2"
+              className="animate-svg-draw"
+            />
+
+            {/* Ramal de intercambio elevado */}
+            <path
+              d="M180 140 Q 600 390 1040 130"
+              stroke="#FFFFFF"
+              strokeOpacity="0.65"
+              strokeWidth="1.6"
+              strokeDasharray="6 6"
+              className="animate-svg-draw"
+            />
+
+            {/* Nodos circulares de replanteo topográfico */}
+            <circle cx="620" cy="220" r="7" fill="#F59E0B" className="animate-node-pulse" />
+            <circle cx="620" cy="220" r="18" stroke="#F59E0B" strokeWidth="1.2" strokeDasharray="4 4" />
+            <circle cx="310" cy="390" r="5" fill="#FFFFFF" />
+            <circle cx="910" cy="390" r="5" fill="#FFFFFF" />
+            <circle cx="180" cy="140" r="5" fill="#F59E0B" />
+            <circle cx="1040" cy="130" r="5" fill="#F59E0B" />
+          </svg>
+        );
+
+      case "ferrocarril":
+        return (
+          <svg
+            key="bp-ferrocarril"
+            className="w-full h-full opacity-85"
+            viewBox="0 0 1200 650"
+            preserveAspectRatio="xMidYMid slice"
+            fill="none"
+          >
+            {/* Arco de Portal de Túnel Ferroviario */}
+            <path
+              d="M390 540 V310 A 210 210 0 0 1 810 310 V540"
+              stroke="#F59E0B"
+              strokeWidth="2.4"
+              className="animate-svg-draw"
+            />
+            <path
+              d="M425 540 V315 A 175 175 0 0 1 775 315 V540"
+              stroke="#FFFFFF"
+              strokeOpacity="0.7"
+              strokeWidth="1.4"
+              strokeDasharray="8 6"
+              className="animate-svg-draw"
+            />
+
+            {/* Rieles paralelos en perspectiva */}
+            <line x1="250" y1="610" x2="530" y2="360" stroke="#F59E0B" strokeWidth="2.5" className="animate-svg-draw" />
+            <line x1="950" y1="610" x2="670" y2="360" stroke="#F59E0B" strokeWidth="2.5" className="animate-svg-draw" />
+
+            {/* Traviesas / Durmientes */}
+            <line x1="305" y1="560" x2="895" y2="560" stroke="#FFFFFF" strokeOpacity="0.65" strokeWidth="2" />
+            <line x1="365" y1="505" x2="835" y2="505" stroke="#FFFFFF" strokeOpacity="0.55" strokeWidth="1.8" />
+            <line x1="425" y1="450" x2="775" y2="450" stroke="#FFFFFF" strokeOpacity="0.45" strokeWidth="1.5" />
+            <line x1="480" y1="400" x2="720" y2="400" stroke="#FFFFFF" strokeOpacity="0.35" strokeWidth="1.2" />
+
+            {/* Nodos circulares de señalización ferroviaria */}
+            <circle cx="600" cy="100" r="6" fill="#F59E0B" className="animate-node-pulse" />
+            <circle cx="390" cy="310" r="5" fill="#FFFFFF" />
+            <circle cx="810" cy="310" r="5" fill="#FFFFFF" />
+            <circle cx="530" cy="360" r="4.5" fill="#F59E0B" />
+            <circle cx="670" cy="360" r="4.5" fill="#F59E0B" />
+          </svg>
+        );
+
+      case "construccion":
+        return (
+          <svg
+            key="bp-construccion"
+            className="w-full h-full opacity-85"
+            viewBox="0 0 1200 650"
+            preserveAspectRatio="xMidYMid slice"
+            fill="none"
+          >
+            {/* Torre de Grúa de Ingeniería Civil (Derecha) */}
+            <rect
+              x="920"
+              y="130"
+              width="34"
+              height="440"
+              stroke="#FFFFFF"
+              strokeWidth="1.8"
+              className="animate-svg-draw"
+            />
+            {/* Pluma Horizontal de la Grúa */}
+            <path
+              d="M520 155 H1080 L1050 130 H550 Z"
+              stroke="#F59E0B"
+              strokeWidth="2.2"
+              className="animate-svg-draw"
+            />
+            {/* Tirante superior de grúa */}
+            <line x1="937" y1="85" x2="550" y2="155" stroke="#F59E0B" strokeWidth="1.5" className="animate-svg-draw" />
+            <line x1="937" y1="85" x2="1065" y2="155" stroke="#FFFFFF" strokeWidth="1.5" className="animate-svg-draw" />
+
+            {/* Cable de izaje y carga */}
+            <line
+              x1="640"
+              y1="155"
+              x2="640"
+              y2="340"
+              stroke="#F59E0B"
+              strokeWidth="1.8"
+              strokeDasharray="6 4"
+              className="animate-svg-draw"
+            />
+            <rect
+              x="595"
+              y="340"
+              width="90"
+              height="36"
+              stroke="#F59E0B"
+              strokeWidth="2"
+              fill="rgba(245, 158, 11, 0.12)"
+            />
+
+            {/* Pórtico estructural izquierdo en montaje */}
+            <path
+              d="M150 570 V260 H350 V570"
+              stroke="#FFFFFF"
+              strokeOpacity="0.75"
+              strokeWidth="1.8"
+              className="animate-svg-draw"
+            />
+            <line x1="150" y1="260" x2="350" y2="410" stroke="#F59E0B" strokeWidth="1.3" strokeDasharray="5 5" />
+            <line x1="350" y1="260" x2="150" y2="410" stroke="#F59E0B" strokeWidth="1.3" strokeDasharray="5 5" />
+
+            {/* Nodos circulares */}
+            <circle cx="937" cy="85" r="6" fill="#F59E0B" className="animate-node-pulse" />
+            <circle cx="640" cy="155" r="5" fill="#FFFFFF" />
+            <circle cx="640" cy="340" r="5" fill="#F59E0B" />
+            <circle cx="150" cy="260" r="5" fill="#F59E0B" />
+            <circle cx="350" cy="260" r="5" fill="#F59E0B" />
+          </svg>
+        );
+    }
+  };
+
   const activeSlide: HeroSlide = HERO_SLIDES[heroSlideIndex];
 
   return (
     <div className="min-h-screen bg-white text-[#18181B] font-sans antialiased selection:bg-[#F59E0B] selection:text-[#18181B]">
-      {/* Animaciones CSS internas para Plano Estructural SVG en Vivo y Marquesina */}
+      {/* Animaciones CSS internas */}
       <style>{`
-        @keyframes blueprintDraw {
+        @keyframes svgStrokeDraw {
           0% {
-            stroke-dashoffset: 1200;
+            stroke-dashoffset: 1100;
+            opacity: 0.35;
           }
-          55%, 100% {
+          45%, 100% {
             stroke-dashoffset: 0;
-          }
-        }
-        @keyframes blueprintCables {
-          0%, 25% {
-            stroke-dashoffset: 420;
-            opacity: 0.25;
-          }
-          65%, 100% {
-            stroke-dashoffset: 0;
-            opacity: 0.9;
-          }
-        }
-        @keyframes calloutAssemble {
-          0%, 35% {
-            opacity: 0;
-            transform: translateY(10px);
-          }
-          55%, 95% {
             opacity: 1;
-            transform: translateY(0px);
-          }
-          100% {
-            opacity: 0;
-            transform: translateY(10px);
           }
         }
-        .animate-bridge-beam {
-          stroke-dasharray: 1200;
-          animation: blueprintDraw 7s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        @keyframes nodePulse {
+          0%, 100% {
+            transform: scale(1);
+            opacity: 0.85;
+          }
+          50% {
+            transform: scale(1.45);
+            opacity: 1;
+          }
         }
-        .animate-bridge-cable {
-          stroke-dasharray: 420;
-          animation: blueprintCables 7s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+        .animate-svg-draw {
+          stroke-dasharray: 1100;
+          animation: svgStrokeDraw 3.6s cubic-bezier(0.22, 1, 0.36, 1) both;
         }
-        .animate-callout-1 {
-          animation: calloutAssemble 7s ease-in-out infinite;
-        }
-        .animate-callout-2 {
-          animation: calloutAssemble 7s ease-in-out 0.35s infinite;
-        }
-        .animate-callout-3 {
-          animation: calloutAssemble 7s ease-in-out 0.7s infinite;
+        .animate-node-pulse {
+          transform-origin: center;
+          transform-box: fill-box;
+          animation: nodePulse 2s ease-in-out infinite;
         }
         @keyframes clientMarquee {
           0% {
@@ -661,22 +934,22 @@ export function EngineeringPage() {
         }
       `}</style>
 
-      {/* CURSOR PERSONALIZADO DE INGENIERÍA / CONSTRUCCIÓN (SOLO ESCRITORIO) */}
+      {/* 4. CURSOR PERSONALIZADO DE INGENIERÍA / CONSTRUCTOR EN ESCRITORIO */}
       {cursorVisible && (
         <div
           aria-hidden="true"
-          className="hidden lg:flex pointer-events-none fixed top-0 left-0 z-[9999] items-center justify-center transition-transform duration-75 ease-out"
+          className="hidden md:flex pointer-events-none fixed top-0 left-0 z-50 items-center justify-center"
           style={{
-            transform: `translate3d(${cursorPos.x - 18}px, ${
-              cursorPos.y - 18
+            transform: `translate3d(${cursorSmooth.x - 18}px, ${
+              cursorSmooth.y - 18
             }px, 0)`,
           }}
         >
           <div
             className={`h-9 w-9 rounded-full flex items-center justify-center transition-all duration-200 ${
               cursorInteractive
-                ? "scale-125 bg-[#F59E0B] text-[#18181B] shadow-[0_0_24px_rgba(245,158,11,0.85)] ring-4 ring-amber-300/60"
-                : "bg-[#18181B]/90 text-[#F59E0B] border border-[#F59E0B]/70 shadow-md"
+                ? "scale-125 bg-[#F59E0B] text-[#18181B] shadow-[0_0_24px_rgba(245,158,11,0.9)] ring-4 ring-amber-300/60"
+                : "bg-[#18181B]/90 text-[#F59E0B] border border-[#F59E0B]/80 shadow-md"
             }`}
           >
             {cursorInteractive ? (
@@ -754,19 +1027,19 @@ export function EngineeringPage() {
         </div>
       </header>
 
-      {/* 1. PORTADA (HERO) REDISEÑADA — TEXTO CENTRADO, FOTOS REALES Y PLANO DE PUENTE ANIMADO */}
+      {/* 1. PORTADA (HERO) — TEXTO CENTRADO, FOTOS ROTATIVAS SIN PUNTITOS Y SILUETA SVG SINCRONIZADA */}
       <section
         id="inicio"
         onMouseMove={handleHeroMouseMove}
         onMouseLeave={handleHeroMouseLeave}
         className="relative min-h-[90vh] flex items-center justify-center overflow-hidden bg-[#18181B] border-b border-[#3F3F46]"
       >
-        {/* 4 Fotografías Reales de Mega-Obras cambiando cada 4s con Zoom/Pan al Mouse */}
+        {/* 4 Fotografías Reales rotando automáticamente cada 4s + Zoom suave al mover el mouse */}
         <div
           className="absolute inset-0 transition-transform duration-300 ease-out"
           style={{
             transform: heroMouseOffset.hovered
-              ? `scale(1.07) translate3d(${heroMouseOffset.x}px, ${heroMouseOffset.y}px, 0)`
+              ? `scale(1.08) translate3d(${heroMouseOffset.x}px, ${heroMouseOffset.y}px, 0)`
               : "scale(1.01) translate3d(0px, 0px, 0)",
           }}
         >
@@ -785,115 +1058,30 @@ export function EngineeringPage() {
         {/* Capa oscura equilibrada (bg-zinc-950/65) */}
         <div className="absolute inset-0 bg-zinc-950/65" />
 
-        {/* ANIMACIÓN CREATIVA: "ESTRUCTURA CONSTRUYÉNDOSE EN VIVO" (PUENTE ATIRANTADO SVG + COTAS) */}
+        {/* 3. SILUETA ANIMADA DE PUNTOS Y RAYAS SINCRONIZADA CON CADA FOTO DEL HERO */}
         <div
           className="absolute inset-0 pointer-events-none z-10 overflow-hidden"
           aria-hidden="true"
         >
-          <svg
-            className="w-full h-full opacity-80"
-            viewBox="0 0 1200 650"
-            preserveAspectRatio="xMidYMid slice"
-            fill="none"
-          >
-            {/* Línea de cota superior (+120m) */}
-            <line
-              x1="210"
-              y1="95"
-              x2="990"
-              y2="95"
-              stroke="#F59E0B"
-              strokeWidth="1.2"
-              strokeDasharray="6 6"
-            />
-            <line x1="210" y1="84" x2="210" y2="106" stroke="#F59E0B" strokeWidth="1.5" />
-            <line x1="990" y1="84" x2="990" y2="106" stroke="#F59E0B" strokeWidth="1.5" />
+          {renderHeroSyncedBlueprint(activeSlide.id)}
 
-            {/* Pilona Izquierda del Puente Atirantado */}
-            <path
-              d="M195 560 L210 130 L225 560"
-              stroke="#FFFFFF"
-              strokeWidth="1.8"
-              className="animate-bridge-beam"
-            />
-            <line
-              x1="185"
-              y1="560"
-              x2="235"
-              y2="560"
-              stroke="#F59E0B"
-              strokeWidth="3"
-            />
-
-            {/* Pilona Derecha del Puente Atirantado */}
-            <path
-              d="M975 560 L990 130 L1005 560"
-              stroke="#FFFFFF"
-              strokeWidth="1.8"
-              className="animate-bridge-beam"
-            />
-            <line
-              x1="965"
-              y1="560"
-              x2="1015"
-              y2="560"
-              stroke="#F59E0B"
-              strokeWidth="3"
-            />
-
-            {/* Tablero Principal y Vigas Estructurales Horizontales */}
-            <line
-              x1="40"
-              y1="470"
-              x2="1160"
-              y2="470"
-              stroke="#F59E0B"
-              strokeWidth="2.2"
-              className="animate-bridge-beam"
-            />
-            <line
-              x1="40"
-              y1="484"
-              x2="1160"
-              y2="484"
-              stroke="#FFFFFF"
-              strokeOpacity="0.6"
-              strokeWidth="1.2"
-              className="animate-bridge-beam"
-            />
-
-            {/* Tirantes Izquierdos (Cables en abanico) */}
-            <line x1="210" y1="150" x2="90" y2="470" stroke="#F59E0B" strokeWidth="1.2" className="animate-bridge-cable" />
-            <line x1="210" y1="175" x2="145" y2="470" stroke="#FFFFFF" strokeOpacity="0.7" strokeWidth="1" className="animate-bridge-cable" />
-            <line x1="210" y1="150" x2="290" y2="470" stroke="#F59E0B" strokeWidth="1.2" className="animate-bridge-cable" />
-            <line x1="210" y1="175" x2="365" y2="470" stroke="#FFFFFF" strokeOpacity="0.7" strokeWidth="1" className="animate-bridge-cable" />
-            <line x1="210" y1="200" x2="440" y2="470" stroke="#F59E0B" strokeWidth="1.1" className="animate-bridge-cable" />
-
-            {/* Tirantes Derechos (Cables en abanico) */}
-            <line x1="990" y1="150" x2="1110" y2="470" stroke="#F59E0B" strokeWidth="1.2" className="animate-bridge-cable" />
-            <line x1="990" y1="175" x2="1055" y2="470" stroke="#FFFFFF" strokeOpacity="0.7" strokeWidth="1" className="animate-bridge-cable" />
-            <line x1="990" y1="150" x2="910" y2="470" stroke="#F59E0B" strokeWidth="1.2" className="animate-bridge-cable" />
-            <line x1="990" y1="175" x2="835" y2="470" stroke="#FFFFFF" strokeOpacity="0.7" strokeWidth="1" className="animate-bridge-cable" />
-            <line x1="990" y1="200" x2="760" y2="470" stroke="#F59E0B" strokeWidth="1.1" className="animate-bridge-cable" />
-          </svg>
-
-          {/* Cotas de Medición Flotantes */}
-          <div className="animate-callout-1 hidden md:flex items-center gap-2 absolute top-20 left-1/2 -translate-x-1/2 bg-[#18181B]/90 border border-[#F59E0B]/60 px-3.5 py-1 rounded text-xs font-mono font-bold text-[#F59E0B]">
-            <span>LUZ CENTRAL +120m</span>
+          {/* Cotas de medición sincronizadas */}
+          <div className="hidden md:flex items-center gap-2 absolute top-20 left-1/2 -translate-x-1/2 bg-[#18181B]/90 border border-[#F59E0B]/60 px-3.5 py-1 rounded text-xs font-mono font-bold text-[#F59E0B]">
+            <span>{activeSlide.calloutTop}</span>
           </div>
 
-          <div className="animate-callout-2 hidden lg:flex items-center gap-2 absolute bottom-36 left-12 bg-[#18181B]/90 border border-white/25 px-3.5 py-1.5 rounded text-xs font-mono font-bold text-white">
+          <div className="hidden lg:flex items-center gap-2 absolute bottom-28 left-12 bg-[#18181B]/90 border border-white/25 px-3.5 py-1.5 rounded text-xs font-mono font-bold text-white">
             <span className="h-2 w-2 rounded-full bg-[#F59E0B]" />
-            <span>NIVEL 01 · TABLERO VIAL</span>
+            <span>{activeSlide.calloutLeft}</span>
           </div>
 
-          <div className="animate-callout-3 hidden lg:flex items-center gap-2 absolute bottom-20 right-12 bg-[#18181B]/90 border border-[#F59E0B]/60 px-3.5 py-1.5 rounded text-xs font-mono font-bold text-[#F59E0B]">
+          <div className="hidden lg:flex items-center gap-2 absolute bottom-16 right-12 bg-[#18181B]/90 border border-[#F59E0B]/60 px-3.5 py-1.5 rounded text-xs font-mono font-bold text-[#F59E0B]">
             <span className="h-2 w-2 rounded-full bg-emerald-400" />
-            <span>CIMENTACIÓN OK</span>
+            <span>{activeSlide.calloutRight}</span>
           </div>
         </div>
 
-        {/* COMPOSICIÓN CENTRADA (text-center mx-auto max-w-3xl) */}
+        {/* COMPOSICIÓN CENTRADA (SIN PUNTITOS INDICADORES INFERIORES) */}
         <div className="relative z-20 max-w-3xl mx-auto px-5 sm:px-8 py-16 text-center">
           <div className="inline-flex items-center gap-2.5 bg-[#18181B]/85 backdrop-blur-md border border-white/20 px-4 py-2 rounded-full text-xs font-bold tracking-wider uppercase text-[#F59E0B] mb-7">
             <HardHat className="w-4 h-4" />
@@ -909,7 +1097,6 @@ export function EngineeringPage() {
             sectores estratégicos.
           </p>
 
-          {/* Dos botones centrados lado a lado */}
           <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
             <button
               type="button"
@@ -928,27 +1115,10 @@ export function EngineeringPage() {
               <span>Ver 10 Sectores</span>
             </button>
           </div>
-
-          {/* Indicadores centrados del carrusel */}
-          <div className="mt-12 flex items-center justify-center gap-3">
-            {HERO_SLIDES.map((s: HeroSlide, idx: number) => (
-              <button
-                key={s.id}
-                type="button"
-                onClick={() => setHeroSlideIndex(idx)}
-                aria-label={`Ver escena ${idx + 1}: ${s.tag}`}
-                className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
-                  idx === heroSlideIndex
-                    ? "w-10 bg-[#F59E0B]"
-                    : "w-2.5 bg-white/45 hover:bg-white"
-                }`}
-              />
-            ))}
-          </div>
         </div>
       </section>
 
-      {/* 2. SECCIÓN 1 — CONTADORES ANIMADOS Y CLIENTES INSTITUCIONALES */}
+      {/* 2. SECCIÓN 1 — CONTADORES ANIMADOS (1992, +30, 10) Y CLIENTES INSTITUCIONALES */}
       <section
         id="trayectoria"
         className="py-16 lg:py-24 bg-[#F4F4F5] border-b border-[#E4E4E7]"
@@ -958,9 +1128,9 @@ export function EngineeringPage() {
             <AnimatedStat
               startFrom={1945}
               end={1992}
-              label="Fundación"
+              label="Año de fundación"
               detail="Trayectoria ininterrumpida en ingeniería de consulta."
-              duration={1500}
+              duration={1200}
             />
 
             <AnimatedStat
@@ -969,7 +1139,7 @@ export function EngineeringPage() {
               prefix="+"
               label="Años de experiencia"
               detail="Respaldo técnico en proyectos públicos y privados."
-              duration={1400}
+              duration={1200}
             />
 
             <AnimatedStat
@@ -1004,7 +1174,7 @@ export function EngineeringPage() {
         </div>
       </section>
 
-      {/* 3. SECCIÓN 2 — VITRINA VISUAL DE LOS 10 SECTORES */}
+      {/* 3. SECCIÓN 2 — VITRINA VISUAL DE LOS 10 SECTORES (ESTILO UNIFORME EN LAS 10 TARJETAS) */}
       <section
         id="sectores"
         className="py-20 lg:py-28 bg-white border-b border-[#E4E4E7]"
@@ -1032,26 +1202,26 @@ export function EngineeringPage() {
                 className="group bg-white rounded-3xl border border-[#E4E4E7] overflow-hidden shadow-sm hover:shadow-2xl hover:-translate-y-1.5 hover:border-[#F59E0B] transition-all duration-300 flex flex-col justify-between"
               >
                 <div>
-                  <div className="relative h-52 w-full overflow-hidden bg-zinc-200">
+                  <div className="relative h-52 w-full overflow-hidden bg-zinc-100">
                     <img
                       src={sector.imageUrl}
                       alt={sector.imageAlt}
                       className="w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-700"
                       loading="lazy"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-zinc-950/80 via-transparent to-transparent" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
 
                     <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
                       <span className="h-11 w-11 rounded-xl bg-[#F59E0B] flex items-center justify-center shadow-md">
                         {renderSectorIcon(sector.iconKey)}
                       </span>
-                      <span className="bg-white/95 text-[#18181B] px-3 py-1 rounded-full text-xs font-extrabold">
+                      <span className="bg-white/95 text-[#18181B] px-3 py-1 rounded-full text-xs font-extrabold shadow-sm">
                         Sector {sector.number}
                       </span>
                     </div>
 
                     <div className="absolute bottom-3.5 left-4 right-4">
-                      <span className="inline-block bg-[#18181B]/95 text-[#F59E0B] px-3 py-1 rounded-lg text-xs font-bold border border-white/10">
+                      <span className="inline-block max-w-full truncate bg-white/95 text-[#18181B] px-3 py-1 rounded-lg text-xs font-extrabold shadow-sm border border-[#E4E4E7]">
                         Obra: {sector.emblematicWork}
                       </span>
                     </div>
