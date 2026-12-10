@@ -182,8 +182,8 @@ const SECTORS_LIST: SectorCardItem[] = [
     emblematicWork: "Túnel Chancay",
     quoterCategory: "Túneles / Puertos",
     imageUrl:
-      "https://images.unsplash.com/photo-1519817914152-22d216bb9170?auto=format&fit=crop&w=1200&q=80",
-    imageAlt: "Túnel vial de ingeniería subterránea",
+      "https://images.unsplash.com/photo-1542577195-d562c6698ff3?auto=format&fit=crop&w=1200&q=80",
+    imageAlt: "Túnel vial iluminado de ingeniería subterránea",
     iconKey: "tunnels",
   },
   {
@@ -221,7 +221,7 @@ const SECTORS_LIST: SectorCardItem[] = [
     emblematicWork: "Esquemas Integrales SEDAPAL",
     quoterCategory: "Agua y Saneamiento",
     imageUrl:
-      "https://images.unsplash.com/photo-1518391846015-55a9cc003b25?auto=format&fit=crop&w=1200&q=80",
+      "https://cmbarreal.es/wp-content/uploads/2025/07/presa-hidraulica.jpg",
     imageAlt: "Presa hidráulica y obras de ingeniería hídrica",
     iconKey: "hydrology",
   },
