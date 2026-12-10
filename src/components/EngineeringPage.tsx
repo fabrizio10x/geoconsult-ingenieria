@@ -7,48 +7,45 @@ import {
   Calculator,
   Check,
   ChevronRight,
+  ClipboardCheck,
   Compass,
   Copy,
-  Cpu,
   Crosshair,
-  FileText,
+  ExternalLink,
+  FileSpreadsheet,
   HardHat,
   Layers,
   Leaf,
   Mail,
   MapPin,
-  Mountain,
   Navigation,
   Plane,
   Radio,
-  Scale,
   ShieldCheck,
+  Sparkles,
   Train,
   Waves,
 } from "lucide-react";
 
-interface HeroScenario {
+interface HeroSlide {
   id: string;
-  code: string;
-  label: string;
-  coordinates: string;
-  elevation: string;
-  headline: string;
-  subline: string;
-  metricLabel: string;
-  metricValue: string;
+  tag: string;
   imageUrl: string;
   imageAlt: string;
+  marker1: { top: string; left: string; label: string };
+  marker2: { top: string; left: string; label: string };
+  marker3: { top: string; left: string; label: string };
 }
 
-interface EngineeringSector {
+interface SectorCardItem {
   id: string;
   number: string;
-  name: string;
-  shortTag: string;
-  summary: string;
-  featuredWorks: string[];
-  deliverables: string[];
+  title: string;
+  description: string;
+  emblematicWork: string;
+  quoterCategory: string;
+  imageUrl: string;
+  imageAlt: string;
   iconKey:
     | "roads"
     | "rail"
@@ -58,333 +55,295 @@ interface EngineeringSector {
     | "bridges"
     | "hydrology"
     | "environment"
-    | "urban"
-    | "costs";
+    | "costs"
+    | "urban";
 }
 
-interface CounterProps {
+interface AnimatedStatProps {
   startFrom?: number;
   end: number;
+  prefix?: string;
   suffix?: string;
   label: string;
-  code: string;
-  formatThousands?: boolean;
+  detail: string;
+  formatNumber?: boolean;
   duration?: number;
 }
 
 const OFFICIAL_EMAIL = "contacto@geoconsult.com.pe";
 
-const HQ_ADDRESS =
-  "Calle Coronel Andrés Reyes 338, Of. 402, Edificio Platinum / WeWork, San Isidro, Lima, Perú";
+const OFFICE_ADDRESS =
+  "Calle Coronel Andrés Reyes 338, Of. 402, Edificio Platinum, San Isidro, Lima";
 
-const GOOGLE_MAPS_LINK = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-  HQ_ADDRESS
+const GOOGLE_MAPS_URL = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
+  OFFICE_ADDRESS
 )}`;
 
 const GOOGLE_MAPS_EMBED = `https://maps.google.com/maps?q=${encodeURIComponent(
   "Calle Coronel Andrés Reyes 338, San Isidro, Lima, Perú"
 )}&t=&z=16&ie=UTF8&iwloc=&output=embed`;
 
-const HERO_SCENARIOS: HeroScenario[] = [
+const HERO_SLIDES: HeroSlide[] = [
+  {
+    id: "puentes",
+    tag: "PUENTES Y VIADUCTOS DE GRAN LUZ",
+    imageUrl:
+      "https://images.unsplash.com/photo-1545558014-8692077e9b5c?auto=format&fit=crop&w=2200&q=85",
+    imageAlt: "Puente atirantado moderno en construcción e infraestructura vial",
+    marker1: { top: "24%", left: "58%", label: "TENSOR PRINCIPAL · OK" },
+    marker2: { top: "54%", left: "72%", label: "SUPERVISIÓN DE OBRA" },
+    marker3: { top: "74%", left: "52%", label: "COTA +142.50 m" },
+  },
   {
     id: "carreteras",
-    code: "SEC-01 // VIALIDAD",
-    label: "Carreteras",
-    coordinates: "12°05'48\"S 77°01'32\"W",
-    elevation: "ALT. 0 – 4,818 m s. n. m.",
-    headline: "Corredores Viales de Alta Complejidad Geotécnica",
-    subline:
-      "Ingeniería de trazado, estabilidad de taludes y supervisión de redes viales nacionales e interoceánicas.",
-    metricLabel: "ALCANCE TÉCNICO",
-    metricValue: "TRAZADO · GEOTECNIA · SUPERVISIÓN",
+    tag: "CORREDORES VIALES Y AUTOPISTAS",
     imageUrl:
       "https://images.unsplash.com/photo-1519452575417-564c1401ecc0?auto=format&fit=crop&w=2200&q=85",
-    imageAlt: "Autopista y viaducto vial de ingeniería en montaña",
+    imageAlt: "Carretera y paso a desnivel de ingeniería civil",
+    marker1: { top: "28%", left: "66%", label: "TRAMO VIAL · EN EJECUCIÓN" },
+    marker2: { top: "60%", left: "54%", label: "ESTUDIO GEOTÉCNICO · OK" },
+    marker3: { top: "42%", left: "78%", label: "KM 184+400" },
   },
   {
-    id: "ferrocarriles",
-    code: "SEC-02 // FERROVIARIO",
-    label: "Ferrocarriles",
-    coordinates: "12°03'19\"S 77°02'14\"W",
-    elevation: "SISTEMA METROPOLITANO Y REGIONAL",
-    headline: "Sistemas Ferroviarios y Transporte Masivo",
-    subline:
-      "Estudios de factibilidad, superestructura de vía, material rodante y sistemas electromecánicos.",
-    metricLabel: "ESPECIALIZACIÓN",
-    metricValue: "METRO · TRENES DE CERCANÍAS · SEÑALIZACIÓN",
+    id: "metro",
+    tag: "FERROCARRILES Y METRO DE LIMA",
     imageUrl:
       "https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=2200&q=85",
-    imageAlt: "Infraestructura ferroviaria moderna y vías de alta capacidad",
+    imageAlt: "Sistema ferroviario moderno y transporte masivo",
+    marker1: { top: "30%", left: "60%", label: "SUPERESTRUCTURA DE VÍA" },
+    marker2: { top: "64%", left: "70%", label: "SUPERVISIÓN DE OBRA" },
+    marker3: { top: "46%", left: "50%", label: "EJE FERROVIARIO · OK" },
   },
   {
-    id: "puertos",
-    code: "SEC-04 // MARÍTIMO",
-    label: "Puertos",
-    coordinates: "12°02'45\"S 77°08'50\"W",
-    elevation: "LITORAL PACÍFICO · BATIMETRÍA",
-    headline: "Terminales Portuarios e Ingeniería Costera",
-    subline:
-      "Diseño de muelles, rompeolas, dragado, dinámica marítima y logística portuaria multipropósito.",
-    metricLabel: "INFRAESTRUCTURA",
-    metricValue: "MUELLES · ROMPEOLAS · DRAGADO",
+    id: "maquinaria",
+    tag: "MEGA-INFRAESTRUCTURA Y TÚNELES",
     imageUrl:
-      "https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=2200&q=85",
-    imageAlt: "Terminal portuario industrial y grúas de contenedores",
-  },
-  {
-    id: "tuneles",
-    code: "SEC-03-07 // SUBTERRÁNEO E HIDRÁULICA",
-    label: "Túneles / Hidráulica",
-    coordinates: "11°36'12\"S 76°14'08\"W",
-    elevation: "MACIZO ROCOSO · PRESAS Y CONDUCCIÓN",
-    headline: "Túneles Andinos y Mega-Obras Hidráulicas",
-    subline:
-      "Excavación subterránea, sostenimiento de macizos rocosos, presas, trasvases y saneamiento mayor.",
-    metricLabel: "INGENIERÍA PESADA",
-    metricValue: "TÚNELES · PRESAS · HIDROLOGÍA",
-    imageUrl:
-      "https://images.unsplash.com/photo-1513828583688-c52646db42da?auto=format&fit=crop&w=2200&q=85",
-    imageAlt: "Túnel de infraestructura pesada e ingeniería subterránea",
+      "https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=2200&q=85",
+    imageAlt: "Grúas y maquinaria pesada en mega-construcción",
+    marker1: { top: "22%", left: "64%", label: "IZAJE ESTRUCTURAL · OK" },
+    marker2: { top: "56%", left: "75%", label: "ESTUDIO GEOTÉCNICO · OK" },
+    marker3: { top: "70%", left: "56%", label: "CONTROL TOPOGRÁFICO" },
   },
 ];
 
-const CLIENTS_LIST: { name: string; sector: string }[] = [
-  { name: "SEDAPAL", sector: "AGUA Y SANEAMIENTO" },
-  { name: "MTC", sector: "MINISTERIO DE TRANSPORTES Y COMUNICACIONES" },
-  { name: "ENERSUR", sector: "ENERGÍA Y GENERACIÓN" },
-  { name: "PROTRANSPORTE", sector: "MOVILIDAD URBANA" },
-  { name: "CORPAC", sector: "INFRAESTRUCTURA AEROPORTUARIA" },
+const INSTITUTIONAL_CLIENTS: string[] = [
+  "SEDAPAL",
+  "MTC",
+  "ENERSUR",
+  "PROTRANSPORTE",
+  "CORPAC",
 ];
 
-const SECTORS_DATA: EngineeringSector[] = [
+const SECTORS_LIST: SectorCardItem[] = [
   {
     id: "carreteras",
     number: "01",
-    name: "Carreteras y Vialidad",
-    shortTag: "RED VIAL NACIONAL Y CORREDORES",
-    summary:
-      "Estudios de preinversión, ingeniería definitiva y supervisión de carreteras asfaltadas, autopistas y corredores logísticos en costa, sierra y selva.",
-    featuredWorks: [
-      "Rehabilitación y Mejoramiento de Corredores Viales Interoceánicos y Longitudinal de la Sierra",
-      "Estudios Definitivos de Ingeniería para Ejes Viales Estratégicos del MTC",
-      "Supervisión de Conservación Vial por Niveles de Servicio en Red Vial Nacional",
-    ],
-    deliverables: [
-      "Diseño geométrico vial, pavimentos y seguridad vial",
-      "Estudios geológicos, geotécnicos y estabilización de taludes críticos",
-      "Supervisión técnica y control de calidad en ejecución de obra",
-    ],
+    title: "Carreteras y Autopistas",
+    description:
+      "Diseño geométrico, geotecnia y supervisión de corredores viales nacionales en costa, sierra y selva.",
+    emblematicWork: "Carretera Puerto Bermúdez",
+    quoterCategory: "Carreteras / Puentes",
+    imageUrl:
+      "https://images.unsplash.com/photo-1519452575417-564c1401ecc0?auto=format&fit=crop&w=1200&q=80",
+    imageAlt: "Carreteras y autopistas de alta ingeniería",
     iconKey: "roads",
   },
   {
     id: "ferrocarriles",
     number: "02",
-    name: "Ferrocarriles y Transporte Masivo",
-    shortTag: "SISTEMAS FERROVIARIOS Y METROS",
-    summary:
-      "Consultoría especializada en infraestructura ferroviaria de carga y pasajeros, sistemas de transporte masivo sobre rieles e integración multimodal.",
-    featuredWorks: [
-      "Estudios de Ingeniería y Soporte Técnico en Líneas del Metro de Lima y Callao",
-      "Evaluación Técnica de Corredores Ferroviarios de Carga Minera y Regional",
-      "Ingeniería de Superestructura de Vía, Patios Taller y Sistemas Electromecánicos",
-    ],
-    deliverables: [
-      "Trazado ferroviario, superestructura de vía y subestructura",
-      "Modelamiento de demanda, operación ferroviaria y material rodante",
-      "Supervisión de obras civiles y equipamiento electromecánico",
-    ],
+    title: "Ferrocarriles y Metro",
+    description:
+      "Ingeniería de vías férreas, sistemas electromecánicos y supervisión de transporte masivo.",
+    emblematicWork: "Línea 1 y 2 del Metro de Lima",
+    quoterCategory: "Ferrocarriles / Transporte",
+    imageUrl:
+      "https://images.unsplash.com/photo-1474487548417-781cb71495f3?auto=format&fit=crop&w=1200&q=80",
+    imageAlt: "Ferrocarriles y Metro de Lima",
     iconKey: "rail",
   },
   {
     id: "tuneles",
     number: "03",
-    name: "Túneles y Obras Subterráneas",
-    shortTag: "EXCAVACIÓN Y MECÁNICA DE ROCAS",
-    summary:
-      "Diseño geotécnico-estructural, métodos constructivos (NATM / TBM) y supervisión de túneles viales, ferroviarios e hidráulicos en condiciones andinas exigentes.",
-    featuredWorks: [
-      "Ingeniería de Túneles Viales de Alta Montaña en Corredores Transandinos",
-      "Túneles de Conducción Hidráulica y Trasvase para Proyectos Hidroenergéticos",
-      "Instrumentación Geotécnica, Auscultación y Sostenimiento de Cavernas",
-    ],
-    deliverables: [
-      "Caracterización geomecánica del macizo rocoso e hidrogeología",
-      "Diseño de sostenimiento primario, revestimiento definitivo e impermeabilización",
-      "Protocolos de ventilación, seguridad contra incendios y auscultación",
-    ],
+    title: "Túneles",
+    description:
+      "Excavación subterránea, sostenimiento de macizos rocosos y auscultación geotécnica de precisión.",
+    emblematicWork: "Túnel Chancay",
+    quoterCategory: "Túneles / Puertos",
+    imageUrl:
+      "https://images.unsplash.com/photo-1513828583688-c52646db42da?auto=format&fit=crop&w=1200&q=80",
+    imageAlt: "Construcción y supervisión de túneles",
     iconKey: "tunnels",
   },
   {
     id: "puertos",
     number: "04",
-    name: "Puertos e Infraestructura Marítima",
-    shortTag: "TERMINALES PORTUARIOS Y OBRAS COSTERAS",
-    summary:
-      "Planificación portuaria, ingeniería marítima y supervisión de terminales multipropósito, muelles de atraque y obras de abrigo en el litoral.",
-    featuredWorks: [
-      "Estudios de Ingeniería y Batimetría para Ampliación de Terminales Portuarios",
-      "Diseño Estructural de Muelles sobre Pilotes, Defensas y Patios de Contenedores",
-      "Evaluación de Oleaje, Dinámica Litoral y Obras de Protección Costera",
-    ],
-    deliverables: [
-      "Estudios oceanográficos, batimétricos y de maniobrabilidad de naves",
-      "Ingeniería estructural de muelles, rompeolas y dragado de canales",
-      "Supervisión de construcción marítima y control ambiental portuario",
-    ],
+    title: "Puertos",
+    description:
+      "Ingeniería marítima, diseño de muelles multipropósito, rompeolas y batimetría costera.",
+    emblematicWork: "Muelle Sur Callao",
+    quoterCategory: "Túneles / Puertos",
+    imageUrl:
+      "https://images.unsplash.com/photo-1494412574643-ff11b0a5c1c3?auto=format&fit=crop&w=1200&q=80",
+    imageAlt: "Terminales portuarios y obras marítimas",
     iconKey: "ports",
   },
   {
-    id: "airports",
+    id: "aeropuertos",
     number: "05",
-    name: "Aeropuertos y Navegación Aérea",
-    shortTag: "INFRAESTRUCTURA AEROPORTUARIA",
-    summary:
-      "Diseño y supervisión de pistas de aterrizaje, calles de rodaje, plataformas de aeronaves y terminales de pasajeros bajo normativa OACI.",
-    featuredWorks: [
-      "Rehabilitación y Mejoramiento de Pistas de Aterrizaje y Plataformas para CORPAC",
-      "Planes Maestros Aeroportuarios y Ampliación de Terminales Regionales",
-      "Evaluación Estructural de Pavimentos Aeroportuarios (PCN) y Ayudas Visuales",
-    ],
-    deliverables: [
-      "Diseño geométrico y estructural de pavimentos rígidos y flexibles OACI",
-      "Sistemas de drenaje aeroportuario, cercos perimétricos y balizaje",
-      "Supervisión de obras en aeropuertos operativos sin interrupción de vuelos",
-    ],
+    title: "Aeropuertos",
+    description:
+      "Rehabilitación de pistas, plataformas y terminales bajo estándares internacionales OACI.",
+    emblematicWork: "Infraestructura Aeroportuaria CORPAC",
+    quoterCategory: "Costos y Supervisión",
+    imageUrl:
+      "https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=1200&q=80",
+    imageAlt: "Pistas e infraestructura aeroportuaria",
     iconKey: "airports",
   },
   {
-    id: "bridges",
+    id: "puentes",
     number: "06",
-    name: "Puentes y Estructuras Especiales",
-    shortTag: "VIADUCTOS Y PUENTES DE GRAN LUZ",
-    summary:
-      "Ingeniería estructural avanzada para puentes de concreto postensado, metálicos, en arco, atirantados, viaductos urbanos e intercambios viales.",
-    featuredWorks: [
-      "Diseño Definitivo y Supervisión de Puentes Vehiculares en Cuencas Amazónicas y Andinas",
-      "Viaductos Elevados e Intercambios Viales a Desnivel en Lima Metropolitana",
-      "Evaluación Sísmica, Reforzamiento Estructural y Rehabilitación de Puentes Existentes",
-    ],
-    deliverables: [
-      "Análisis estructural dinámico, sísmico e interacción suelo-estructura",
-      "Diseño de cimentaciones profundas (pilotes excavados y caissons)",
-      "Ingeniería de montaje, dovelas sucesivas y pruebas de carga",
-    ],
+    title: "Puentes",
+    description:
+      "Estructuras de gran luz, viaductos urbanos, cimentaciones profundas y reforzamiento sísmico.",
+    emblematicWork: "Puentes y Viaductos Red Vial Nacional",
+    quoterCategory: "Carreteras / Puentes",
+    imageUrl:
+      "https://images.unsplash.com/photo-1545558014-8692077e9b5c?auto=format&fit=crop&w=1200&q=80",
+    imageAlt: "Puentes atirantados y estructuras especiales",
     iconKey: "bridges",
   },
   {
-    id: "hydrology",
+    id: "hidrologia",
     number: "07",
-    name: "Hidrología, Recursos Hídricos y Saneamiento",
-    shortTag: "AGUA POTABLE, PRESAS Y DRENAJE",
-    summary:
-      "Soluciones integrales para abastecimiento de agua potable, alcantarillado, plantas de tratamiento, presas de regulación y defensas ribereñas.",
-    featuredWorks: [
-      "Ampliación y Mejoramiento de Redes Matrices y Esquemas de Agua Potable para SEDAPAL",
-      "Estudios Hidrológicos, Hidráulicos y Defensas Ribereñas en Cuencas Críticas",
-      "Ingeniería de Plantas de Tratamiento (PTAP / PTAR) y Conducciones a Presión",
-    ],
-    deliverables: [
-      "Modelamiento hidrológico e hidráulico de cuencas y redes de distribución",
-      "Diseño de presas, bocatomas, reservorios y estaciones de bombeo",
-      "Supervisión de obras de saneamiento urbano y rural a gran escala",
-    ],
+    title: "Hidrología e Hidráulica",
+    description:
+      "Redes matrices de agua potable, saneamiento mayor, presas y defensas ribereñas.",
+    emblematicWork: "Esquemas Integrales SEDAPAL",
+    quoterCategory: "Agua y Saneamiento",
+    imageUrl:
+      "https://images.unsplash.com/photo-1509391366360-2e959784a276?auto=format&fit=crop&w=1200&q=80",
+    imageAlt: "Obras hidráulicas y saneamiento",
     iconKey: "hydrology",
   },
   {
-    id: "environment",
+    id: "medio-ambiente",
     number: "08",
-    name: "Medio Ambiente y Sostenibilidad",
-    shortTag: "ESTUDIOS AMBIENTALES Y GESTIÓN SOCIAL",
-    summary:
-      "Certificación ambiental, gestión socioambiental y planes de manejo para viabilizar proyectos de infraestructura y energía cumpliendo estándares nacionales e internacionales.",
-    featuredWorks: [
-      "Estudios de Impacto Ambiental Detallados (EIA-d) en Proyectos de Transporte y Energía",
-      "Planes de Compensación, Reasentamiento Involuntario (PACRI) y Participación Ciudadana",
-      "Supervisión y Monitoreo Ambiental en Construcción de Infraestructura Mayor",
-    ],
-    deliverables: [
-      "Líneas base física, biológica y socioeconómica multidisciplinaria",
-      "Gestión de permisos ante SENACE, ANA, SERFOR y Ministerio de Cultura",
-      "Auditorías ambientales y planes de cierre de obras",
-    ],
+    title: "Medio Ambiente",
+    description:
+      "Estudios de Impacto Ambiental (EIA), gestión socioambiental y viabilidad sostenible de obras.",
+    emblematicWork: "Certificación Ambiental en Energía y Transporte",
+    quoterCategory: "Costos y Supervisión",
+    imageUrl:
+      "https://images.unsplash.com/photo-1466611653911-95081537e5b7?auto=format&fit=crop&w=1200&q=80",
+    imageAlt: "Medio ambiente y sostenibilidad en ingeniería",
     iconKey: "environment",
   },
   {
-    id: "urban",
+    id: "costos",
     number: "09",
-    name: "Transporte Urbano y Movilidad",
-    shortTag: "CORREDORES BRT Y TRÁNSITO INTELIGENTE",
-    summary:
-      "Planificación de movilidad sostenible, corredores segregados de buses de alta capacidad, semaforización centralizada y reordenamiento vial urbano.",
-    featuredWorks: [
-      "Ingeniería y Supervisión de Corredores Segregados y Estaciones para PROTRANSPORTE",
-      "Estudios de Tránsito, Microsimulación Vial e Intersecciones Semaforizadas",
-      "Planes Integrales de Movilidad Urbana Sostenible y Ciclovías Metropolitanas",
-    ],
-    deliverables: [
-      "Aforos vehiculares, encuestas origen-destino y microsimulación de flujo",
-      "Diseño geométrico de carriles exclusivos, paraderos y terminales de transferencia",
-      "Sistemas inteligentes de transporte (ITS) y gestión de semaforización",
-    ],
-    iconKey: "urban",
+    title: "Costos y Presupuestos",
+    description:
+      "Expedientes técnicos, ingeniería de valor, bases de licitación y peritajes especializados.",
+    emblematicWork: "Licitaciones Públicas y Concesiones APP",
+    quoterCategory: "Costos y Supervisión",
+    imageUrl:
+      "https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1200&q=80",
+    imageAlt: "Planos técnicos, costos y presupuestos de obra",
+    iconKey: "costs",
   },
   {
-    id: "costs",
+    id: "transporte-urbano",
     number: "10",
-    name: "Costos, Presupuestos y Licitaciones",
-    shortTag: "INGENIERÍA DE VALOR Y PERITAJES",
-    summary:
-      "Estructuración económica de expedientes técnicos, bases de licitación internacional, administración de contratos y peritajes técnicos en arbitrajes.",
-    featuredWorks: [
-      "Elaboración de Presupuestos Base, Fórmulas Polinómicas y Cronogramas Valorizados",
-      "Asesoría Técnica en Procesos de Licitación Pública y Concesiones APP",
-      "Peritajes Técnicos de Ingeniería y Liquidación de Contratos de Obra",
-    ],
-    deliverables: [
-      "Análisis de precios unitarios, metrados auditables y programación CPM",
-      "Ingeniería de valor y optimización de CAPEX / OPEX",
-      "Informes periciales para juntas de resolución de disputas (JRD) y arbitrajes",
-    ],
+    title: "Transporte Urbano",
+    description:
+      "Corredores segregados de buses, semaforización inteligente y planificación de movilidad.",
+    emblematicWork: "Corredores Segregados PROTRANSPORTE",
+    quoterCategory: "Ferrocarriles / Transporte",
+    imageUrl:
+      "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=1200&q=80",
+    imageAlt: "Transporte urbano y movilidad metropolitana",
+    iconKey: "urban",
+  },
+];
+
+const QUOTER_WORK_OPTIONS: {
+  label: string;
+  desc: string;
+  iconKey: "roads" | "rail" | "water" | "tunnel" | "costs";
+}[] = [
+  {
+    label: "Carreteras / Puentes",
+    desc: "Vías, viaductos y estudios geotécnicos",
+    iconKey: "roads",
+  },
+  {
+    label: "Ferrocarriles / Transporte",
+    desc: "Sistemas ferroviarios, metro y movilidad",
+    iconKey: "rail",
+  },
+  {
+    label: "Agua y Saneamiento",
+    desc: "Hidráulica, redes matrices y presas",
+    iconKey: "water",
+  },
+  {
+    label: "Túneles / Puertos",
+    desc: "Obras subterráneas y terminales marítimos",
+    iconKey: "tunnel",
+  },
+  {
+    label: "Costos y Supervisión",
+    desc: "Presupuestos, licitaciones y control de obra",
     iconKey: "costs",
   },
 ];
 
-const ENTITY_TYPES: string[] = [
-  "Entidad Pública / Ministerio",
-  "Concesionaria / Consorcio EPC",
-  "Empresa Privada / Energía",
-  "Organismo Multilateral",
+const QUOTER_STAGE_OPTIONS: {
+  stepBadge: string;
+  title: string;
+  subtitle: string;
+}[] = [
+  {
+    stepBadge: "ETAPA 01",
+    title: "1. Idea o Perfil Inicial",
+    subtitle: "Estudios de preinversión, factibilidad y viabilidad técnica.",
+  },
+  {
+    stepBadge: "ETAPA 02",
+    title: "2. Diseño y Expediente Técnico",
+    subtitle: "Ingeniería de detalle, planos, metrados y presupuesto base.",
+  },
+  {
+    stepBadge: "ETAPA 03",
+    title: "3. Supervisión de Obra en Marcha",
+    subtitle: "Control de calidad, plazos, seguridad y gestión contractual.",
+  },
 ];
 
-const PROJECT_PHASES: string[] = [
-  "Perfil / Preinversión",
-  "Expediente Técnico / Detalle",
-  "Supervisión de Obra",
-  "Peritaje / Ingeniería de Valor",
-];
-
-function AnimatedCounter({
+function AnimatedStat({
   startFrom = 0,
   end,
+  prefix = "",
   suffix = "",
   label,
-  code,
-  formatThousands = false,
-  duration = 1600,
-}: CounterProps) {
+  detail,
+  formatNumber = false,
+  duration = 1500,
+}: AnimatedStatProps) {
   const [value, setValue] = useState<number>(startFrom);
-  const [started, setStarted] = useState<boolean>(false);
-  const ref = useRef<HTMLDivElement | null>(null);
+  const [hasTriggered, setHasTriggered] = useState<boolean>(false);
+  const boxRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    const node = ref.current;
+    const node = boxRef.current;
     if (!node) return;
 
     const observer = new IntersectionObserver(
       (entries: IntersectionObserverEntry[]) => {
         entries.forEach((entry: IntersectionObserverEntry) => {
-          if (entry.isIntersecting && !started) {
-            setStarted(true);
+          if (entry.isIntersecting && !hasTriggered) {
+            setHasTriggered(true);
           }
         });
       },
@@ -395,204 +354,271 @@ function AnimatedCounter({
     return () => {
       observer.disconnect();
     };
-  }, [started]);
+  }, [hasTriggered]);
 
   useEffect(() => {
-    if (!started) return;
+    if (!hasTriggered) return;
 
     let frameId: number;
     let startTime: number | null = null;
 
-    const step = (timestamp: number): void => {
+    const animate = (timestamp: number): void => {
       if (startTime === null) {
         startTime = timestamp;
       }
       const elapsed = timestamp - startTime;
       const progress = Math.min(elapsed / duration, 1);
       const eased = 1 - Math.pow(1 - progress, 4);
-      const current = Math.round(startFrom + (end - startFrom) * eased);
-      setValue(current);
+      const nextVal = Math.round(startFrom + (end - startFrom) * eased);
+      setValue(nextVal);
 
       if (progress < 1) {
-        frameId = window.requestAnimationFrame(step);
+        frameId = window.requestAnimationFrame(animate);
       } else {
         setValue(end);
       }
     };
 
-    frameId = window.requestAnimationFrame(step);
+    frameId = window.requestAnimationFrame(animate);
     return () => {
       window.cancelAnimationFrame(frameId);
     };
-  }, [started, startFrom, end, duration]);
+  }, [hasTriggered, startFrom, end, duration]);
 
-  const formattedValue = formatThousands
-    ? value.toLocaleString("en-US")
-    : String(value);
+  const displayVal = formatNumber ? value.toLocaleString("en-US") : String(value);
 
   return (
-    <div ref={ref} className="p-6 sm:p-8 relative">
-      <div className="flex items-center justify-between mb-3">
-        <span className="font-mono text-[10px] tracking-[0.2em] text-[#10B981]">
-          {code}
-        </span>
-        <Crosshair className="w-3.5 h-3.5 text-slate-600" />
-      </div>
-      <p className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white tabular-nums">
-        {formattedValue}
+    <div
+      ref={boxRef}
+      className="bg-white rounded-2xl border border-slate-200 p-7 sm:p-9 shadow-sm hover:shadow-lg hover:border-amber-400 transition-all duration-300"
+    >
+      <p className="text-4xl sm:text-6xl font-extrabold tracking-tight text-[#0F294A] tabular-nums">
+        <span className="text-[#F59E0B]">{prefix}</span>
+        {displayVal}
         <span className="text-[#F59E0B]">{suffix}</span>
       </p>
-      <p className="mt-2 font-mono text-xs uppercase tracking-[0.16em] text-slate-400">
+      <h3 className="mt-3 text-lg sm:text-xl font-bold text-slate-900">
         {label}
-      </p>
+      </h3>
+      <p className="mt-1 text-base text-slate-600">{detail}</p>
     </div>
   );
 }
 
 export function EngineeringPage() {
-  // 1. Hero Interactivo (4 escenarios)
-  const [activeHeroIndex, setActiveHeroIndex] = useState<number>(0);
+  // Custom Engineering Cursor State (Desktop only)
+  const [cursorPos, setCursorPos] = useState<{ x: number; y: number }>({
+    x: -100,
+    y: -100,
+  });
+  const [cursorVisible, setCursorVisible] = useState<boolean>(false);
+  const [cursorInteractive, setCursorInteractive] = useState<boolean>(false);
 
-  // 3. Explorador de los 10 Sectores y Obras
-  const [selectedSectorIndex, setSelectedSectorIndex] = useState<number>(0);
+  // Hero Slider & Interactive Mouse 3D Zoom/Pan
+  const [heroSlideIndex, setHeroSlideIndex] = useState<number>(0);
+  const [heroMouseOffset, setHeroMouseOffset] = useState<{
+    x: number;
+    y: number;
+    hovered: boolean;
+  }>({ x: 0, y: 0, hovered: false });
 
-  // 4. Configurador Técnico B2B en 3 pasos
-  const [configStep, setConfigStep] = useState<number>(1);
-  const [selectedSectorName, setSelectedSectorName] = useState<string>(
-    SECTORS_DATA[0].name
+  // Interactive Visual Quoter (3 Steps)
+  const [quoterStep, setQuoterStep] = useState<number>(1);
+  const [selectedWorkType, setSelectedWorkType] = useState<string>(
+    "Carreteras / Puentes"
   );
-  const [selectedEntity, setSelectedEntity] = useState<string>(
-    "Concesionaria / Consorcio EPC"
+  const [selectedStage, setSelectedStage] = useState<string>(
+    "2. Diseño y Expediente Técnico"
   );
-  const [selectedPhase, setSelectedPhase] = useState<string>(
-    "Expediente Técnico / Detalle"
-  );
-  const [contactPerson, setContactPerson] = useState<string>("");
-  const [organizationName, setOrganizationName] = useState<string>("");
-  const [contactEmail, setContactEmail] = useState<string>("");
-  const [copiedDossier, setCopiedDossier] = useState<boolean>(false);
+  const [clientNameOrCompany, setClientNameOrCompany] = useState<string>("");
+  const [showSendPanel, setShowSendPanel] = useState<boolean>(false);
+  const [copiedSuccess, setCopiedSuccess] = useState<boolean>(false);
 
-  const dossierCode = "GEO-2026-842";
-
-  // Rotación automática sutil del Hero cada 5.5 segundos
+  // Global custom cursor listener on desktop
   useEffect(() => {
-    const timer = window.setInterval(() => {
-      setActiveHeroIndex(
-        (prev: number) => (prev + 1) % HERO_SCENARIOS.length
-      );
-    }, 5500);
+    const handlePointerMove = (e: MouseEvent): void => {
+      setCursorPos({ x: e.clientX, y: e.clientY });
+      if (!cursorVisible) setCursorVisible(true);
+
+      const target = e.target as HTMLElement | null;
+      if (target) {
+        const clickable = target.closest(
+          "button, a, input, [role='button'], [data-interactive='true']"
+        );
+        setCursorInteractive(Boolean(clickable));
+      }
+    };
+
+    const handlePointerLeave = (): void => {
+      setCursorVisible(false);
+    };
+
+    window.addEventListener("mousemove", handlePointerMove, { passive: true });
+    document.addEventListener("mouseleave", handlePointerLeave);
     return () => {
-      window.clearInterval(timer);
+      window.removeEventListener("mousemove", handlePointerMove);
+      document.removeEventListener("mouseleave", handlePointerLeave);
+    };
+  }, [cursorVisible]);
+
+  // Hero automatic image rotation every 3.5 seconds
+  useEffect(() => {
+    const interval = window.setInterval(() => {
+      setHeroSlideIndex((prev: number) => (prev + 1) % HERO_SLIDES.length);
+    }, 3500);
+    return () => {
+      window.clearInterval(interval);
     };
   }, []);
 
+  const handleHeroMouseMove = (e: React.MouseEvent<HTMLElement>): void => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const normX = (e.clientX - rect.left) / rect.width - 0.5;
+    const normY = (e.clientY - rect.top) / rect.height - 0.5;
+    setHeroMouseOffset({
+      x: -normX * 26,
+      y: -normY * 20,
+      hovered: true,
+    });
+  };
+
+  const handleHeroMouseLeave = (): void => {
+    setHeroMouseOffset({ x: 0, y: 0, hovered: false });
+  };
+
   const scrollToSection = (id: string): void => {
-    const element = document.getElementById(id);
-    if (element) {
-      element.scrollIntoView({ behavior: "smooth" });
+    const el = document.getElementById(id);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth" });
     }
   };
 
-  const handleConfigureFromSector = (sectorName: string): void => {
-    setSelectedSectorName(sectorName);
-    setConfigStep(2);
-    scrollToSection("configurador");
+  const handleSelectSectorToQuote = (quoterCategory: string): void => {
+    setSelectedWorkType(quoterCategory);
+    setQuoterStep(2);
+    setShowSendPanel(false);
+    scrollToSection("cotizador");
   };
 
-  const buildTechnicalDossierText = (): string => {
-    const person = contactPerson.trim() || "Por especificar";
-    const org = organizationName.trim() || "Por especificar";
-    const email = contactEmail.trim() || "Por especificar";
-
+  const buildFormattedQuoteRequest = (): string => {
+    const client = clientNameOrCompany.trim() || "Cliente / Empresa interesada";
     return [
-      `EXPEDIENTE TÉCNICO B2B — ${dossierCode}`,
-      "Destinatario: Gerencia Técnica · Geoconsult S.A. – Ingenieros Consultores",
-      "------------------------------------------------------------",
-      `• Código de Referencia: ${dossierCode}`,
-      `• Sector de Ingeniería: ${selectedSectorName}`,
-      `• Tipo de Entidad: ${selectedEntity}`,
-      `• Fase del Proyecto: ${selectedPhase}`,
-      `• Solicitante / Cargo: ${person}`,
-      `• Entidad / Consorcio: ${org}`,
-      `• Correo de Contacto: ${email}`,
-      "------------------------------------------------------------",
-      "Solicitamos coordinar una reunión técnica para evaluar alcance y términos de referencia.",
+      "SOLICITUD DE COTIZACIÓN DE INGENIERÍA — GEOCONSULT S.A.",
+      "--------------------------------------------------------",
+      `• Obra o Estudio Requerido: ${selectedWorkType}`,
+      `• Etapa del Proyecto: ${selectedStage}`,
+      `• Nombre / Empresa: ${client}`,
+      "--------------------------------------------------------",
+      "Estimados Ingenieros de Geoconsult S.A., solicitamos coordinar una reunión técnica para evaluar el alcance y propuesta económica de este proyecto.",
     ].join("\n");
   };
 
-  const buildMailtoHref = (): string => {
-    const subject = `Requerimiento Técnico [${dossierCode}] - ${selectedSectorName}`;
-    const body = buildTechnicalDossierText();
+  const buildGmailWebUrl = (): string => {
+    const subject = `Solicitud de Cotización - ${selectedWorkType} (${
+      clientNameOrCompany.trim() || "Nuevo Proyecto"
+    })`;
+    const body = buildFormattedQuoteRequest();
+    return `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
+      OFFICIAL_EMAIL
+    )}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  };
+
+  const buildMailtoUrl = (): string => {
+    const subject = `Solicitud de Cotización - ${selectedWorkType}`;
+    const body = buildFormattedQuoteRequest();
     return `mailto:${OFFICIAL_EMAIL}?subject=${encodeURIComponent(
       subject
     )}&body=${encodeURIComponent(body)}`;
   };
 
-  const handleCopyDossier = async (): Promise<void> => {
-    const text = buildTechnicalDossierText();
+  const handleCopyRequest = async (): Promise<void> => {
+    const text = buildFormattedQuoteRequest();
     try {
       await navigator.clipboard.writeText(text);
-      setCopiedDossier(true);
-      window.setTimeout(() => {
-        setCopiedDossier(false);
-      }, 2800);
+      setCopiedSuccess(true);
+      window.setTimeout(() => setCopiedSuccess(false), 3000);
     } catch {
-      const textarea = document.createElement("textarea");
-      textarea.value = text;
-      document.body.appendChild(textarea);
-      textarea.select();
+      const el = document.createElement("textarea");
+      el.value = text;
+      document.body.appendChild(el);
+      el.select();
       document.execCommand("copy");
-      document.body.removeChild(textarea);
-      setCopiedDossier(true);
-      window.setTimeout(() => {
-        setCopiedDossier(false);
-      }, 2800);
+      document.body.removeChild(el);
+      setCopiedSuccess(true);
+      window.setTimeout(() => setCopiedSuccess(false), 3000);
     }
   };
 
-  const renderSectorIcon = (
-    iconKey: EngineeringSector["iconKey"],
-    isSelected: boolean
-  ) => {
-    const colorClass = isSelected ? "text-[#05090D]" : "text-[#10B981]";
+  const renderSectorIcon = (iconKey: SectorCardItem["iconKey"]) => {
+    const cls = "w-5 h-5 text-[#0F294A]";
     switch (iconKey) {
       case "roads":
-        return <Navigation className={`w-4 h-4 ${colorClass}`} />;
+        return <Navigation className={cls} />;
       case "rail":
-        return <Train className={`w-4 h-4 ${colorClass}`} />;
+        return <Train className={cls} />;
       case "tunnels":
-        return <Mountain className={`w-4 h-4 ${colorClass}`} />;
+        return <Layers className={cls} />;
       case "ports":
-        return <Anchor className={`w-4 h-4 ${colorClass}`} />;
+        return <Anchor className={cls} />;
       case "airports":
-        return <Plane className={`w-4 h-4 ${colorClass}`} />;
+        return <Plane className={cls} />;
       case "bridges":
-        return <Layers className={`w-4 h-4 ${colorClass}`} />;
+        return <Compass className={cls} />;
       case "hydrology":
-        return <Waves className={`w-4 h-4 ${colorClass}`} />;
+        return <Waves className={cls} />;
       case "environment":
-        return <Leaf className={`w-4 h-4 ${colorClass}`} />;
-      case "urban":
-        return <Radio className={`w-4 h-4 ${colorClass}`} />;
+        return <Leaf className={cls} />;
       case "costs":
-        return <Calculator className={`w-4 h-4 ${colorClass}`} />;
+        return <Calculator className={cls} />;
+      case "urban":
+        return <Radio className={cls} />;
     }
   };
 
-  const currentHero: HeroScenario = HERO_SCENARIOS[activeHeroIndex];
-  const currentSector: EngineeringSector = SECTORS_DATA[selectedSectorIndex];
+  const renderQuoterOptionIcon = (
+    iconKey: "roads" | "rail" | "water" | "tunnel" | "costs",
+    active: boolean
+  ) => {
+    const cls = active ? "w-6 h-6 text-[#0F294A]" : "w-6 h-6 text-[#F59E0B]";
+    switch (iconKey) {
+      case "roads":
+        return <Navigation className={cls} />;
+      case "rail":
+        return <Train className={cls} />;
+      case "water":
+        return <Waves className={cls} />;
+      case "tunnel":
+        return <Anchor className={cls} />;
+      case "costs":
+        return <FileSpreadsheet className={cls} />;
+    }
+  };
+
+  const activeSlide: HeroSlide = HERO_SLIDES[heroSlideIndex];
 
   return (
-    <div className="min-h-screen bg-[#05090D] text-[#F8FAFC] font-sans antialiased selection:bg-[#10B981] selection:text-[#05090D]">
-      {/* Estilos internos CAD Grid & Marquee */}
+    <div className="min-h-screen bg-white text-slate-900 font-sans antialiased selection:bg-[#F59E0B] selection:text-[#0F294A]">
+      {/* Animaciones CSS internas */}
       <style>{`
-        .cad-blueprint-grid {
+        .architectural-grid {
           background-size: 48px 48px;
           background-image:
-            linear-gradient(to right, rgba(16, 185, 129, 0.06) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(16, 185, 129, 0.06) 1px, transparent 1px);
+            linear-gradient(to right, rgba(15, 41, 74, 0.05) 1px, transparent 1px),
+            linear-gradient(to bottom, rgba(15, 41, 74, 0.05) 1px, transparent 1px);
         }
-        @keyframes geo-marquee {
+        @keyframes drawDimensionLine {
+          0% {
+            stroke-dashoffset: 280;
+          }
+          50%, 100% {
+            stroke-dashoffset: 0;
+          }
+        }
+        .animate-dimension-line {
+          stroke-dasharray: 280;
+          animation: drawDimensionLine 3.5s ease-in-out infinite;
+        }
+        @keyframes clientMarquee {
           0% {
             transform: translate3d(0%, 0, 0);
           }
@@ -600,19 +626,59 @@ export function EngineeringPage() {
             transform: translate3d(-50%, 0, 0);
           }
         }
-        .animate-geo-marquee {
+        .animate-client-marquee {
           display: flex;
           width: max-content;
-          animation: geo-marquee 30s linear infinite;
+          animation: clientMarquee 26s linear infinite;
         }
-        .animate-geo-marquee:hover {
+        .animate-client-marquee:hover {
           animation-play-state: paused;
+        }
+        @keyframes panelReveal {
+          0% {
+            opacity: 0;
+            transform: translateY(12px);
+          }
+          100% {
+            opacity: 1;
+            transform: translateY(0);
+          }
+        }
+        .animate-panel-reveal {
+          animation: panelReveal 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
         }
       `}</style>
 
-      {/* BARRA DE NAVEGACIÓN FLOTANTE INDUSTRIAL */}
-      <div className="fixed top-4 inset-x-0 z-50 px-4 sm:px-8 pointer-events-none flex justify-center">
-        <header className="pointer-events-auto max-w-6xl w-full bg-[#05090D]/90 backdrop-blur-xl border border-white/15 px-5 sm:px-7 h-16 flex items-center justify-between gap-4 shadow-2xl">
+      {/* CURSOR PERSONALIZADO DE INGENIERÍA / CONSTRUCCIÓN (SOLO ESCRITORIO) */}
+      {cursorVisible && (
+        <div
+          aria-hidden="true"
+          className="hidden lg:flex pointer-events-none fixed top-0 left-0 z-[9999] items-center justify-center transition-transform duration-75 ease-out"
+          style={{
+            transform: `translate3d(${cursorPos.x - 18}px, ${
+              cursorPos.y - 18
+            }px, 0)`,
+          }}
+        >
+          <div
+            className={`h-9 w-9 rounded-full flex items-center justify-center transition-all duration-200 ${
+              cursorInteractive
+                ? "scale-125 bg-[#F59E0B] text-[#0F294A] shadow-[0_0_24px_rgba(245,158,11,0.85)] ring-4 ring-amber-300/60"
+                : "bg-[#0F294A]/90 text-[#F59E0B] border border-[#F59E0B]/70 shadow-md"
+            }`}
+          >
+            {cursorInteractive ? (
+              <HardHat className="w-4 h-4 stroke-[2.5]" />
+            ) : (
+              <Crosshair className="w-4 h-4" />
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* BARRA SUPERIOR LUMINOSA (HEADER) */}
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200">
+        <div className="max-w-7xl mx-auto px-5 sm:px-8 h-20 flex items-center justify-between gap-4">
           <a
             href="#inicio"
             onClick={(e: React.MouseEvent<HTMLAnchorElement>) => {
@@ -621,38 +687,45 @@ export function EngineeringPage() {
             }}
             className="flex items-center gap-3 group"
           >
-            <div className="h-9 w-9 bg-[#10B981]/15 border border-[#10B981]/60 flex items-center justify-center text-[#10B981]">
-              <Compass className="w-5 h-5" />
+            <div className="h-11 w-11 rounded-xl bg-[#0F294A] flex items-center justify-center text-[#F59E0B] shadow-sm">
+              <Compass className="w-6 h-6" />
             </div>
-            <div className="flex flex-col">
-              <span className="font-extrabold text-white text-sm sm:text-base tracking-tight leading-none">
-                GEOCONSULT <span className="text-[#10B981]">S.A.</span>
+            <div>
+              <span className="font-extrabold text-[#0F294A] text-lg sm:text-xl tracking-tight leading-none block">
+                GEOCONSULT <span className="text-[#F59E0B]">S.A.</span>
               </span>
-              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-slate-400 mt-1">
-                Ingenieros Consultores · 1992
+              <span className="text-xs font-semibold text-slate-500 mt-1 block">
+                Ingenieros Consultores · San Isidro
               </span>
             </div>
           </a>
 
-          <nav className="hidden lg:flex items-center gap-7 font-mono text-xs uppercase tracking-[0.16em] text-slate-300">
+          <nav className="hidden lg:flex items-center gap-8 text-sm font-bold text-slate-700">
+            <button
+              type="button"
+              onClick={() => scrollToSection("trayectoria")}
+              className="hover:text-[#0F294A] transition-colors cursor-pointer"
+            >
+              Trayectoria
+            </button>
             <button
               type="button"
               onClick={() => scrollToSection("sectores")}
-              className="hover:text-[#10B981] transition-colors cursor-pointer"
+              className="hover:text-[#0F294A] transition-colors cursor-pointer"
             >
               10 Sectores
             </button>
             <button
               type="button"
-              onClick={() => scrollToSection("configurador")}
-              className="hover:text-[#10B981] transition-colors cursor-pointer"
+              onClick={() => scrollToSection("cotizador")}
+              className="hover:text-[#0F294A] transition-colors cursor-pointer"
             >
-              Configurador B2B
+              Cotizador Visual
             </button>
             <button
               type="button"
-              onClick={() => scrollToSection("sede")}
-              className="hover:text-[#10B981] transition-colors cursor-pointer"
+              onClick={() => scrollToSection("ubicacion")}
+              className="hover:text-[#0F294A] transition-colors cursor-pointer"
             >
               San Isidro
             </button>
@@ -660,415 +733,401 @@ export function EngineeringPage() {
 
           <button
             type="button"
-            onClick={() => scrollToSection("configurador")}
-            className="inline-flex items-center gap-2 bg-[#10B981] hover:bg-emerald-400 text-[#05090D] px-4 py-2 font-mono text-xs font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer"
+            onClick={() => scrollToSection("cotizador")}
+            className="inline-flex items-center gap-2 bg-[#F59E0B] hover:bg-[#EAB308] text-[#0F294A] px-5 py-2.5 rounded-xl text-sm font-extrabold shadow-sm transition-all cursor-pointer"
           >
-            <span>Iniciar Expediente</span>
-            <ArrowRight className="w-3.5 h-3.5" />
+            <span>Cotizar Proyecto</span>
+            <ArrowRight className="w-4 h-4" />
           </button>
-        </header>
-      </div>
+        </div>
+      </header>
 
-      {/* 1. HERO INTERACTIVO (4 ESCENARIOS + CONTADORES + LEMA INSTITUCIONAL) */}
+      {/* 1. PORTADA (HERO) LUMINOSA, INTERACTIVA Y EN MOVIMIENTO CONTINUO */}
       <section
         id="inicio"
-        className="relative min-h-screen flex flex-col justify-between bg-[#05090D] pt-28 pb-0 overflow-hidden border-b border-white/10"
+        onMouseMove={handleHeroMouseMove}
+        onMouseLeave={handleHeroMouseLeave}
+        className="relative min-h-[90vh] flex items-center overflow-hidden bg-slate-100 border-b border-slate-200"
       >
-        {/* Fotografía de escenario de mega-ingeniería con crossfade */}
-        {HERO_SCENARIOS.map((scenario: HeroScenario, idx: number) => (
-          <img
-            key={scenario.id}
-            src={scenario.imageUrl}
-            alt={scenario.imageAlt}
-            className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-1000 ${
-              idx === activeHeroIndex ? "opacity-35" : "opacity-0"
-            }`}
-          />
-        ))}
+        {/* 4 Fotografías Luminosas de Mega-Construcción con Zoom 3D Interactivo al Mouse */}
+        <div
+          className="absolute inset-0 transition-transform duration-300 ease-out"
+          style={{
+            transform: heroMouseOffset.hovered
+              ? `scale(1.08) translate3d(${heroMouseOffset.x}px, ${heroMouseOffset.y}px, 0)`
+              : "scale(1.02) translate3d(0px, 0px, 0)",
+          }}
+        >
+          {HERO_SLIDES.map((slide: HeroSlide, index: number) => (
+            <img
+              key={slide.id}
+              src={slide.imageUrl}
+              alt={slide.imageAlt}
+              className={`absolute inset-0 w-full h-full object-cover object-center transition-opacity duration-1000 ${
+                index === heroSlideIndex ? "opacity-100" : "opacity-0"
+              }`}
+            />
+          ))}
+        </div>
 
-        {/* Superposición CAD Grid y degradado obsidiana */}
-        <div className="absolute inset-0 cad-blueprint-grid pointer-events-none" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#05090D] via-[#05090D]/88 to-[#05090D]/55" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#05090D] via-transparent to-[#05090D]/75" />
+        {/* Degradado Lateral Limpio para Lectura Nítida */}
+        <div className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/85 to-white/15 lg:to-transparent" />
+        <div className="absolute inset-0 architectural-grid pointer-events-none" />
 
-        {/* Telemetría CAD superior derecha */}
-        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 w-full pt-4">
-          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4 font-mono text-[11px] text-slate-400">
-            <div className="flex items-center gap-3">
-              <span className="h-2 w-2 bg-[#10B981]" />
-              <span className="text-[#10B981] font-bold">{currentHero.code}</span>
-              <span className="hidden sm:inline text-white/20">|</span>
-              <span className="hidden sm:inline">{currentHero.coordinates}</span>
-            </div>
-            <div className="flex items-center gap-3">
-              <span className="text-[#F59E0B]">{currentHero.elevation}</span>
-              <span className="hidden md:inline text-white/20">|</span>
-              <span className="hidden md:inline">LIMA · PERÚ</span>
-            </div>
+        {/* CAPAS ANIMADAS "EN CONSTRUCCIÓN" (PLANOS CAD, COTAS Y MARCADORES TOPOGRÁFICOS) */}
+        <div
+          className="hidden md:block absolute inset-0 pointer-events-none z-10"
+          aria-hidden="true"
+        >
+          {/* Líneas de Cota CAD dibujándose solas */}
+          <svg
+            className="absolute right-8 top-12 w-[48%] h-[78%] opacity-85"
+            viewBox="0 0 500 420"
+            fill="none"
+          >
+            <path
+              d="M60 70 H420 V340"
+              stroke="#F59E0B"
+              strokeWidth="2"
+              className="animate-dimension-line"
+            />
+            <path
+              d="M110 310 L390 120"
+              stroke="#0F294A"
+              strokeWidth="1.5"
+              strokeDasharray="6 6"
+            />
+            <circle cx="60" cy="70" r="5" fill="#F59E0B" />
+            <circle cx="420" cy="70" r="5" fill="#0F294A" />
+            <circle cx="420" cy="340" r="5" fill="#F59E0B" />
+          </svg>
+
+          {/* Marcador Topográfico 1 */}
+          <div
+            className="absolute transition-all duration-1000 flex items-center gap-2.5"
+            style={{
+              top: activeSlide.marker1.top,
+              left: activeSlide.marker1.left,
+            }}
+          >
+            <span className="relative flex h-4 w-4">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F59E0B] opacity-75" />
+              <span className="relative inline-flex rounded-full h-4 w-4 bg-[#F59E0B] border-2 border-[#0F294A]" />
+            </span>
+            <span className="bg-[#0F294A]/95 text-white px-3 py-1.5 rounded-lg text-xs font-extrabold tracking-wider shadow-lg border border-amber-400/50">
+              {activeSlide.marker1.label}
+            </span>
+          </div>
+
+          {/* Marcador Topográfico 2 */}
+          <div
+            className="absolute transition-all duration-1000 flex items-center gap-2.5"
+            style={{
+              top: activeSlide.marker2.top,
+              left: activeSlide.marker2.left,
+            }}
+          >
+            <span className="relative flex h-4 w-4">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#F59E0B] opacity-75" />
+              <span className="relative inline-flex rounded-full h-4 w-4 bg-[#F59E0B] border-2 border-[#0F294A]" />
+            </span>
+            <span className="bg-white/95 text-[#0F294A] px-3 py-1.5 rounded-lg text-xs font-extrabold tracking-wider shadow-lg border border-[#0F294A]/20">
+              {activeSlide.marker2.label}
+            </span>
+          </div>
+
+          {/* Marcador Topográfico 3 */}
+          <div
+            className="absolute transition-all duration-1000 flex items-center gap-2"
+            style={{
+              top: activeSlide.marker3.top,
+              left: activeSlide.marker3.left,
+            }}
+          >
+            <span className="h-2.5 w-2.5 rotate-45 bg-[#F59E0B] border border-[#0F294A]" />
+            <span className="bg-[#F59E0B] text-[#0F294A] px-2.5 py-1 rounded text-xs font-extrabold shadow-md">
+              {activeSlide.marker3.label}
+            </span>
           </div>
         </div>
 
-        {/* Bloque Central del Hero */}
-        <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-8 py-12 lg:py-16 w-full">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-end">
-            <div className="lg:col-span-8">
-              {/* Lema Institucional */}
-              <div className="inline-flex items-center gap-2.5 bg-white/[0.04] border border-[#10B981]/35 px-3.5 py-1.5 mb-6">
-                <HardHat className="w-4 h-4 text-[#F59E0B]" />
-                <span className="font-mono text-xs uppercase tracking-[0.18em] text-slate-200">
-                  Ingeniería de consulta que transforma territorio en infraestructura estratégica
-                </span>
-              </div>
-
-              <h1 className="text-4xl sm:text-5xl lg:text-[62px] font-extrabold tracking-tight leading-[1.06] text-white">
-                {currentHero.headline}
-              </h1>
-
-              <p className="mt-5 text-base sm:text-lg text-slate-300 max-w-2xl leading-relaxed">
-                {currentHero.subline}
-              </p>
-
-              {/* Selector Interactivo de los 4 Escenarios */}
-              <div className="mt-8">
-                <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-slate-400 mb-3">
-                  SELECCIONE ESCENARIO DE INFRAESTRUCTURA:
-                </span>
-                <div className="flex flex-wrap gap-2.5">
-                  {HERO_SCENARIOS.map((sc: HeroScenario, idx: number) => {
-                    const active = idx === activeHeroIndex;
-                    return (
-                      <button
-                        key={sc.id}
-                        type="button"
-                        onClick={() => setActiveHeroIndex(idx)}
-                        className={`px-4 py-2.5 font-mono text-xs uppercase tracking-[0.14em] font-bold border transition-all cursor-pointer ${
-                          active
-                            ? "bg-[#10B981] text-[#05090D] border-[#10B981]"
-                            : "bg-[#05090D]/80 text-slate-300 border-white/15 hover:border-[#10B981]/60"
-                        }`}
-                      >
-                        0{idx + 1}. {sc.label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
-                <button
-                  type="button"
-                  onClick={() => scrollToSection("configurador")}
-                  className="inline-flex items-center justify-center gap-3 bg-[#F59E0B] hover:bg-amber-400 text-[#05090D] px-7 py-4 font-mono text-xs font-extrabold uppercase tracking-[0.16em] transition-colors cursor-pointer"
-                >
-                  <span>Configurar Requerimiento B2B</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => scrollToSection("sectores")}
-                  className="inline-flex items-center justify-center gap-2.5 border border-white/20 hover:border-[#10B981] bg-white/[0.03] text-white px-7 py-4 font-mono text-xs font-semibold uppercase tracking-[0.16em] transition-colors cursor-pointer"
-                >
-                  <span>Explorar 10 Sectores</span>
-                </button>
-              </div>
+        {/* CONTENIDO EDITORIAL DE PORTADA */}
+        <div className="relative z-20 max-w-7xl mx-auto px-5 sm:px-8 py-16 lg:py-24 w-full">
+          <div className="max-w-2xl">
+            <div className="inline-flex items-center gap-2.5 bg-[#0F294A] text-white px-4 py-2 rounded-full text-xs font-bold tracking-wider uppercase shadow-sm mb-6">
+              <HardHat className="w-4 h-4 text-[#F59E0B]" />
+              <span>Geoconsult S.A. · {activeSlide.tag}</span>
             </div>
 
-            {/* Ficha Técnica CAD del Escenario Activo */}
-            <div className="lg:col-span-4">
-              <div className="bg-[#0A1017]/90 backdrop-blur-md border border-white/15 p-6">
-                <div className="flex items-center justify-between border-b border-white/10 pb-3 font-mono text-[10px] text-slate-400">
-                  <span>TELEMETRÍA DE PROYECTO</span>
-                  <span className="text-[#10B981]">ACTIVO</span>
-                </div>
-                <p className="mt-4 font-mono text-[11px] text-[#F59E0B]">
-                  {currentHero.metricLabel}
-                </p>
-                <p className="mt-1 font-mono text-sm font-bold text-white">
-                  {currentHero.metricValue}
-                </p>
-                <div className="mt-5 pt-4 border-t border-white/10 flex items-center justify-between font-mono text-[11px] text-slate-400">
-                  <span>ESTÁNDAR</span>
-                  <span className="text-white">ISO · OACI · MTC</span>
-                </div>
-              </div>
+            <h1 className="text-4xl sm:text-6xl lg:text-[64px] font-extrabold tracking-tight text-slate-900 leading-[1.06]">
+              Ingeniería que construye el futuro del Perú desde{" "}
+              <span className="text-[#0F294A] underline decoration-[#F59E0B] decoration-4 underline-offset-8">
+                1992
+              </span>
+            </h1>
+
+            <p className="mt-6 text-lg sm:text-xl text-slate-700 font-medium leading-relaxed">
+              Consultoría, diseño y supervisión de mega-infraestructura en 10
+              sectores estratégicos.
+            </p>
+
+            <div className="mt-9 flex flex-col sm:flex-row items-stretch sm:items-center gap-4">
+              <button
+                type="button"
+                onClick={() => scrollToSection("cotizador")}
+                className="inline-flex items-center justify-center gap-3 bg-[#0F294A] hover:bg-[#173c6b] text-white px-8 py-4 rounded-xl text-base font-extrabold shadow-xl shadow-slate-900/15 transition-all cursor-pointer"
+              >
+                <span>Cotizar Proyecto</span>
+                <ArrowRight className="w-5 h-5 text-[#F59E0B]" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => scrollToSection("sectores")}
+                className="inline-flex items-center justify-center gap-2.5 bg-[#F59E0B] hover:bg-[#EAB308] text-[#0F294A] px-8 py-4 rounded-xl text-base font-extrabold shadow-lg shadow-amber-500/20 transition-all cursor-pointer"
+              >
+                <span>Explorar 10 Sectores</span>
+              </button>
+            </div>
+
+            {/* Indicadores interactivos de las 4 escenas */}
+            <div className="mt-10 flex items-center gap-3">
+              {HERO_SLIDES.map((s: HeroSlide, idx: number) => (
+                <button
+                  key={s.id}
+                  type="button"
+                  onClick={() => setHeroSlideIndex(idx)}
+                  aria-label={`Ver escena ${idx + 1}: ${s.tag}`}
+                  className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer ${
+                    idx === heroSlideIndex
+                      ? "w-10 bg-[#0F294A]"
+                      : "w-2.5 bg-slate-400 hover:bg-[#F59E0B]"
+                  }`}
+                />
+              ))}
             </div>
           </div>
         </div>
+      </section>
 
-        {/* BARRA INFERIOR DE CONTADORES ANIMADOS (1992, 30+ AÑOS, 10 SECTORES) */}
-        <div className="relative z-10 border-t border-white/15 bg-[#070D14]/95">
-          <div className="max-w-7xl mx-auto px-5 sm:px-8 grid grid-cols-1 md:grid-cols-3 divide-y md:divide-y-0 md:divide-x divide-white/15">
-            <AnimatedCounter
-              startFrom={1940}
+      {/* 2. SECCIÓN 1 — CONTADORES ANIMADOS Y CLIENTES INSTITUCIONALES */}
+      <section
+        id="trayectoria"
+        className="py-16 lg:py-24 bg-[#F1F5F9] border-b border-slate-200"
+      >
+        <div className="max-w-7xl mx-auto px-5 sm:px-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+            <AnimatedStat
+              startFrom={1945}
               end={1992}
-              label="Año de fundación en Lima, Perú"
-              code="HIST // FUNDACIÓN"
-              formatThousands={false}
+              label="Fundación"
+              detail="Trayectoria ininterrumpida en ingeniería de consulta."
+              formatNumber={false}
               duration={1500}
             />
 
-            <AnimatedCounter
+            <AnimatedStat
               startFrom={0}
               end={30}
-              suffix="+"
-              label="Años ejecutando ingeniería de consulta"
-              code="EXP // TRAYECTORIA"
+              prefix="+"
+              label="Años de experiencia"
+              detail="Respaldo técnico en proyectos públicos y privados."
               duration={1400}
             />
 
-            <AnimatedCounter
+            <AnimatedStat
               startFrom={0}
               end={10}
-              label="Sectores de mega-infraestructura"
-              code="CAP // ESPECIALIDADES"
+              label="Sectores de ingeniería"
+              detail="Especialización integral en infraestructura mayor."
               duration={1200}
             />
           </div>
-        </div>
-      </section>
 
-      {/* 2. BARRA DE CLIENTES INSTITUCIONALES Y CORPORATIVOS */}
-      <section
-        aria-label="Clientes institucionales"
-        className="bg-[#0A1017] border-b border-white/10 py-6 overflow-hidden select-none"
-      >
-        <div className="max-w-7xl mx-auto px-5 sm:px-8 mb-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.2em] text-slate-400">
-          <span>CLIENTES Y ENTIDADES ATENDIDAS</span>
-          <span className="text-[#10B981]">SECTOR PÚBLICO &amp; PRIVADO</span>
-        </div>
-
-        <div className="animate-geo-marquee items-center">
-          {[0, 1].map((loopIdx: number) => (
-            <div key={loopIdx} className="flex items-center shrink-0">
-              {CLIENTS_LIST.map((client) => (
-                <div
-                  key={`${loopIdx}-${client.name}`}
-                  className="mx-4 px-6 py-3 bg-[#05090D] border border-white/10 flex items-center gap-4"
-                >
-                  <span className="text-lg sm:text-xl font-extrabold tracking-tight text-white">
-                    {client.name}
-                  </span>
-                  <span className="font-mono text-[10px] tracking-[0.16em] text-[#10B981] border-l border-white/15 pl-4">
-                    {client.sector}
-                  </span>
+          {/* Cinta Continua de Clientes Institucionales Reales */}
+          <div className="mt-14 bg-white rounded-2xl border border-slate-200 py-6 overflow-hidden shadow-sm">
+            <p className="text-center text-xs font-extrabold uppercase tracking-[0.2em] text-slate-500 mb-4">
+              Clientes institucionales y corporativos que confían en Geoconsult S.A.
+            </p>
+            <div className="animate-client-marquee items-center">
+              {[0, 1].map((loop: number) => (
+                <div key={loop} className="flex items-center shrink-0">
+                  {INSTITUTIONAL_CLIENTS.map((client: string) => (
+                    <div key={`${loop}-${client}`} className="flex items-center">
+                      <span className="px-8 text-2xl sm:text-3xl font-extrabold tracking-tight text-[#0F294A]">
+                        {client}
+                      </span>
+                      <span className="h-2.5 w-2.5 rounded-full bg-[#F59E0B]" />
+                    </div>
+                  ))}
                 </div>
               ))}
             </div>
-          ))}
+          </div>
         </div>
       </section>
 
-      {/* 3. EXPLORADOR INTERACTIVO DE LOS 10 SECTORES Y OBRAS */}
+      {/* 3. SECCIÓN 2 — VITRINA VISUAL DE LOS 10 SECTORES */}
       <section
         id="sectores"
-        className="py-24 lg:py-32 bg-[#05090D] cad-blueprint-grid border-b border-white/10"
+        className="py-20 lg:py-28 bg-white border-b border-slate-200"
       >
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between pb-10 border-b border-white/15 gap-6">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-14">
             <div>
-              <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#10B981]">
-                01 // CAPACIDAD MULTIDISCIPLINARIA
+              <span className="inline-flex items-center gap-2 bg-amber-100 text-[#0F294A] px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider">
+                Especialidades de Ingeniería
               </span>
-              <h2 className="mt-3 text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
-                10 Sectores de Ingeniería y Obras
+              <h2 className="mt-3 text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900">
+                10 Sectores de Infraestructura
               </h2>
             </div>
-            <p className="text-sm sm:text-base text-slate-400 max-w-md">
-              Seleccione una especialidad para revisar obras representativas,
-              alcance técnico y entregables de consultoría.
+            <p className="text-base sm:text-lg text-slate-600 max-w-md">
+              Obras emblemáticas ejecutadas en todo el Perú con rigor técnico y
+              certificación internacional.
             </p>
           </div>
 
-          <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Lista de los 10 Sectores */}
-            <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
-              {SECTORS_DATA.map((sector: EngineeringSector, idx: number) => {
-                const isSelected = idx === selectedSectorIndex;
-                return (
-                  <button
-                    key={sector.id}
-                    type="button"
-                    onClick={() => setSelectedSectorIndex(idx)}
-                    className={`w-full text-left px-4 py-3.5 border flex items-center justify-between gap-3 transition-all cursor-pointer ${
-                      isSelected
-                        ? "bg-[#10B981] text-[#05090D] border-[#10B981] font-extrabold"
-                        : "bg-[#0A1017]/90 hover:border-[#10B981]/50 text-slate-200 border-white/10"
-                    }`}
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span
-                        className={`font-mono text-xs font-bold shrink-0 ${
-                          isSelected ? "text-[#05090D]" : "text-[#10B981]"
-                        }`}
-                      >
-                        {sector.number}
-                      </span>
-                      <div className="h-7 w-7 flex items-center justify-center shrink-0 bg-black/20">
-                        {renderSectorIcon(sector.iconKey, isSelected)}
-                      </div>
-                      <span className="text-sm truncate">{sector.name}</span>
-                    </div>
-
-                    <ArrowRight
-                      className={`w-4 h-4 shrink-0 ${
-                        isSelected ? "text-[#05090D]" : "text-slate-500"
-                      }`}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            {SECTORS_LIST.map((sector: SectorCardItem) => (
+              <article
+                key={sector.id}
+                className="group bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-2xl hover:-translate-y-1.5 hover:border-[#F59E0B] transition-all duration-300 flex flex-col justify-between"
+              >
+                <div>
+                  {/* Fotografía con zoom suave al pasar el cursor */}
+                  <div className="relative h-52 w-full overflow-hidden bg-slate-100">
+                    <img
+                      src={sector.imageUrl}
+                      alt={sector.imageAlt}
+                      className="w-full h-full object-cover object-center group-hover:scale-110 transition-transform duration-700"
+                      loading="lazy"
                     />
-                  </button>
-                );
-              })}
-            </div>
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0F294A]/75 via-transparent to-transparent" />
 
-            {/* Visor Técnico del Sector Seleccionado */}
-            <div className="lg:col-span-7 bg-[#0A1017] border border-white/15 p-7 sm:p-11 shadow-2xl">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-5">
-                <div className="flex items-center gap-3">
-                  <span className="px-3 py-1 bg-[#10B981]/15 border border-[#10B981]/40 font-mono text-xs font-bold text-[#10B981]">
-                    SECTOR {currentSector.number} / 10
-                  </span>
-                  <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#F59E0B]">
-                    {currentSector.shortTag}
-                  </span>
-                </div>
-                <Cpu className="w-5 h-5 text-slate-500" />
-              </div>
-
-              <h3 className="mt-6 text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
-                {currentSector.name}
-              </h3>
-
-              <p className="mt-4 text-slate-300 text-sm sm:text-base leading-relaxed">
-                {currentSector.summary}
-              </p>
-
-              {/* Obras Representativas */}
-              <div className="mt-8 pt-6 border-t border-white/10">
-                <p className="font-mono text-xs uppercase tracking-[0.18em] text-[#F59E0B] mb-4">
-                  OBRAS Y EXPERIENCIA REPRESENTATIVA
-                </p>
-                <div className="space-y-3">
-                  {currentSector.featuredWorks.map((work: string) => (
-                    <div
-                      key={work}
-                      className="p-3.5 bg-[#05090D] border-l-2 border-[#10B981] text-sm text-slate-200"
-                    >
-                      {work}
+                    <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
+                      <span className="h-11 w-11 rounded-xl bg-[#F59E0B] flex items-center justify-center shadow-md">
+                        {renderSectorIcon(sector.iconKey)}
+                      </span>
+                      <span className="bg-white/95 text-[#0F294A] px-3 py-1 rounded-full text-xs font-extrabold">
+                        Sector {sector.number}
+                      </span>
                     </div>
-                  ))}
+
+                    <div className="absolute bottom-3.5 left-4 right-4">
+                      <span className="inline-block bg-[#0F294A]/90 text-amber-300 px-3 py-1 rounded-lg text-xs font-bold">
+                        Obra: {sector.emblematicWork}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="p-6 sm:p-7">
+                    <h3 className="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                      {sector.title}
+                    </h3>
+                    <p className="mt-2.5 text-base text-slate-600 leading-relaxed line-clamp-2">
+                      {sector.description}
+                    </p>
+                  </div>
                 </div>
-              </div>
 
-              {/* Entregables Técnicos */}
-              <div className="mt-8 pt-6 border-t border-white/10">
-                <p className="font-mono text-xs uppercase tracking-[0.18em] text-slate-400 mb-4">
-                  ENTREGABLES Y ALCANCE DE CONSULTORÍA
-                </p>
-                <ul className="space-y-2.5">
-                  {currentSector.deliverables.map((deliv: string) => (
-                    <li
-                      key={deliv}
-                      className="flex items-start gap-3 text-sm text-slate-300"
-                    >
-                      <Check className="w-4 h-4 text-[#10B981] shrink-0 mt-0.5" />
-                      <span>{deliv}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="mt-9 pt-6 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <button
-                  type="button"
-                  onClick={() => handleConfigureFromSector(currentSector.name)}
-                  className="inline-flex items-center justify-center gap-2.5 bg-[#10B981] hover:bg-emerald-400 text-[#05090D] px-6 py-3.5 font-mono text-xs font-extrabold uppercase tracking-[0.15em] transition-colors cursor-pointer"
-                >
-                  <span>Cotizar este sector</span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-
-                <span className="font-mono text-[11px] text-slate-500">
-                  NORMATIVA APLICABLE: RNE · MTC · OACI · ISO
-                </span>
-              </div>
-            </div>
+                <div className="px-6 sm:px-7 pb-6 pt-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleSelectSectorToQuote(sector.quoterCategory)
+                    }
+                    className="w-full inline-flex items-center justify-between px-4 py-3 rounded-xl bg-[#F1F5F9] group-hover:bg-[#0F294A] text-[#0F294A] group-hover:text-white text-sm font-bold transition-colors cursor-pointer"
+                  >
+                    <span>Cotizar en este sector</span>
+                    <ArrowRight className="w-4 h-4 text-[#F59E0B]" />
+                  </button>
+                </div>
+              </article>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* 4. CONFIGURADOR TÉCNICO B2B EN 3 PASOS (EXPEDIENTE GEO-2026-842) */}
+      {/* 4. SECCIÓN 3 — COTIZADOR VISUAL DE PROYECTOS DE INGENIERÍA */}
       <section
-        id="configurador"
-        className="py-24 lg:py-32 bg-[#080E15] border-b border-white/10"
+        id="cotizador"
+        className="py-20 lg:py-28 bg-[#F1F5F9] architectural-grid border-b border-slate-200"
       >
         <div className="max-w-5xl mx-auto px-5 sm:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
-            <div>
-              <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#F59E0B]">
-                02 // CANAL DE LICITACIONES Y CONSULTAS B2B
-              </span>
-              <h2 className="mt-3 text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
-                Configurador Técnico B2B
-              </h2>
-            </div>
-
-            <div className="bg-[#05090D] border border-[#10B981]/50 px-4 py-2.5 font-mono text-xs">
-              <span className="text-slate-400">EXPEDIENTE: </span>
-              <span className="text-[#10B981] font-bold">{dossierCode}</span>
-            </div>
+          <div className="text-center max-w-2xl mx-auto">
+            <span className="inline-flex items-center gap-2 bg-[#0F294A] text-[#F59E0B] px-4 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider">
+              <Sparkles className="w-3.5 h-3.5" />
+              Asistente de Cotización
+            </span>
+            <h2 className="mt-3 text-3xl sm:text-5xl font-extrabold tracking-tight text-slate-900">
+              Cotizador Visual de Proyectos de Ingeniería
+            </h2>
+            <p className="mt-3 text-base sm:text-lg text-slate-600">
+              Configura tu requerimiento en 3 pasos claros y envíalo al instante
+              a nuestro equipo en San Isidro.
+            </p>
           </div>
 
-          <div className="bg-[#05090D] border border-white/15 p-6 sm:p-10 lg:p-12 shadow-2xl">
-            {/* Barra de progreso industrial */}
-            <div className="mb-9">
-              <div className="flex items-center justify-between font-mono text-xs uppercase tracking-[0.16em] mb-3">
-                <span className="text-[#10B981]">PASO 0{configStep} / 03</span>
-                <span className="text-slate-400">
-                  {configStep === 1 && "SELECCIÓN DE SECTOR"}
-                  {configStep === 2 && "ENTIDAD Y FASE DE INGENIERÍA"}
-                  {configStep === 3 && "EMISIÓN DE FICHA TÉCNICA"}
+          <div className="mt-12 bg-white rounded-3xl border border-slate-200 shadow-2xl p-6 sm:p-10 lg:p-12">
+            {/* Barra de progreso visual */}
+            <div className="mb-10">
+              <div className="flex items-center justify-between text-sm font-extrabold text-[#0F294A] mb-3">
+                <span>Paso {quoterStep} de 3</span>
+                <span className="text-slate-500">
+                  {quoterStep === 1 && "Tipo de Obra o Estudio"}
+                  {quoterStep === 2 && "Etapa del Proyecto"}
+                  {quoterStep === 3 && "Envío Directo"}
                 </span>
               </div>
-              <div className="w-full h-1.5 bg-white/10 overflow-hidden">
+              <div className="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
                 <div
-                  className="h-full bg-gradient-to-r from-[#10B981] to-[#F59E0B] transition-all duration-500"
-                  style={{ width: `${(configStep / 3) * 100}%` }}
+                  className="h-full bg-gradient-to-r from-[#0F294A] to-[#F59E0B] transition-all duration-500 rounded-full"
+                  style={{ width: `${(quoterStep / 3) * 100}%` }}
                 />
               </div>
             </div>
 
-            {/* PASO 1: SECTOR */}
-            {configStep === 1 && (
-              <div>
-                <h3 className="text-xl sm:text-2xl font-bold text-white">
-                  1. Seleccione el sector principal del proyecto
+            {/* PASO 1: ¿QUÉ OBRA O ESTUDIO NECESITAS? */}
+            {quoterStep === 1 && (
+              <div className="animate-panel-reveal">
+                <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                  1. ¿Qué obra o estudio necesitas?
                 </h3>
 
-                <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  {SECTORS_DATA.map((sec: EngineeringSector) => {
-                    const active = selectedSectorName === sec.name;
+                <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  {QUOTER_WORK_OPTIONS.map((opt) => {
+                    const active = selectedWorkType === opt.label;
                     return (
                       <button
-                        key={sec.id}
+                        key={opt.label}
                         type="button"
-                        onClick={() => setSelectedSectorName(sec.name)}
-                        className={`p-4 border text-left flex items-center justify-between gap-3 transition-all cursor-pointer ${
+                        onClick={() => setSelectedWorkType(opt.label)}
+                        className={`p-5 rounded-2xl border-2 text-left flex items-start gap-4 transition-all cursor-pointer ${
                           active
-                            ? "border-[#10B981] bg-[#10B981]/15 text-white"
-                            : "border-white/10 bg-[#0A1017] hover:border-white/30 text-slate-300"
+                            ? "border-[#0F294A] bg-[#0F294A] text-white shadow-lg"
+                            : "border-slate-200 bg-[#F8FAFC] hover:border-[#F59E0B] text-slate-900"
                         }`}
                       >
-                        <div className="flex items-center gap-3 min-w-0">
-                          <span className="font-mono text-xs text-[#10B981]">
-                            {sec.number}
-                          </span>
-                          <span className="text-sm font-semibold truncate">
-                            {sec.name}
-                          </span>
+                        <div
+                          className={`h-12 w-12 rounded-xl flex items-center justify-center shrink-0 ${
+                            active ? "bg-[#F59E0B]" : "bg-[#0F294A]"
+                          }`}
+                        >
+                          {renderQuoterOptionIcon(opt.iconKey, active)}
                         </div>
-                        {active && (
-                          <Check className="w-4 h-4 text-[#10B981] shrink-0" />
-                        )}
+                        <div className="flex-1">
+                          <p className="text-lg font-extrabold leading-snug">
+                            {opt.label}
+                          </p>
+                          <p
+                            className={`mt-1 text-base ${
+                              active ? "text-slate-200" : "text-slate-600"
+                            }`}
+                          >
+                            {opt.desc}
+                          </p>
+                        </div>
                       </button>
                     );
                   })}
@@ -1077,351 +1136,340 @@ export function EngineeringPage() {
                 <div className="mt-8 flex justify-end">
                   <button
                     type="button"
-                    onClick={() => setConfigStep(2)}
-                    className="inline-flex items-center gap-2.5 bg-[#10B981] hover:bg-emerald-400 text-[#05090D] px-7 py-3.5 font-mono text-xs font-extrabold uppercase tracking-[0.16em] transition-colors cursor-pointer"
+                    onClick={() => setQuoterStep(2)}
+                    className="inline-flex items-center gap-2.5 bg-[#F59E0B] hover:bg-[#EAB308] text-[#0F294A] px-8 py-4 rounded-xl text-base font-extrabold shadow-md transition-all cursor-pointer"
                   >
-                    <span>Siguiente: Entidad y Fase</span>
-                    <ChevronRight className="w-4 h-4" />
+                    <span>Siguiente Paso</span>
+                    <ChevronRight className="w-5 h-5" />
                   </button>
                 </div>
               </div>
             )}
 
-            {/* PASO 2: TIPO DE ENTIDAD Y FASE */}
-            {configStep === 2 && (
-              <div>
-                <h3 className="text-xl sm:text-2xl font-bold text-white">
-                  2. Tipo de entidad solicitante y fase del proyecto
+            {/* PASO 2: ¿EN QUÉ ETAPA ESTÁ EL PROYECTO? */}
+            {quoterStep === 2 && (
+              <div className="animate-panel-reveal">
+                <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                  2. ¿En qué etapa está el proyecto?
                 </h3>
-                <p className="mt-1.5 font-mono text-xs text-[#10B981]">
-                  SECTOR SELECCIONADO: {selectedSectorName}
+                <p className="mt-1 text-base font-semibold text-[#0F294A]">
+                  Área elegida: {selectedWorkType}
                 </p>
 
-                <div className="mt-6">
-                  <label className="block font-mono text-xs uppercase tracking-[0.16em] text-slate-400 mb-3">
-                    Tipo de Entidad / Organización
-                  </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {ENTITY_TYPES.map((ent: string) => {
-                      const active = selectedEntity === ent;
-                      return (
-                        <button
-                          key={ent}
-                          type="button"
-                          onClick={() => setSelectedEntity(ent)}
-                          className={`p-4 border text-left text-sm font-semibold flex items-center justify-between transition-all cursor-pointer ${
-                            active
-                              ? "border-[#10B981] bg-[#10B981]/15 text-white"
-                              : "border-white/10 bg-[#0A1017] hover:border-white/30 text-slate-300"
-                          }`}
-                        >
-                          <span>{ent}</span>
-                          {active && (
-                            <Check className="w-4 h-4 text-[#10B981]" />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
+                <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                  {QUOTER_STAGE_OPTIONS.map((st) => {
+                    const active = selectedStage === st.title;
+                    return (
+                      <button
+                        key={st.title}
+                        type="button"
+                        onClick={() => setSelectedStage(st.title)}
+                        className={`p-6 rounded-2xl border-2 text-left flex flex-col justify-between transition-all cursor-pointer ${
+                          active
+                            ? "border-[#F59E0B] bg-[#0F294A] text-white shadow-xl -translate-y-1"
+                            : "border-slate-200 bg-[#F8FAFC] hover:border-[#0F294A] text-slate-900"
+                        }`}
+                      >
+                        <div>
+                          <span
+                            className={`inline-block px-3 py-1 rounded-full text-xs font-extrabold ${
+                              active
+                                ? "bg-[#F59E0B] text-[#0F294A]"
+                                : "bg-slate-200 text-slate-700"
+                            }`}
+                          >
+                            {st.stepBadge}
+                          </span>
+                          <h4 className="mt-4 text-lg font-extrabold">
+                            {st.title}
+                          </h4>
+                          <p
+                            className={`mt-2 text-base leading-relaxed ${
+                              active ? "text-slate-200" : "text-slate-600"
+                            }`}
+                          >
+                            {st.subtitle}
+                          </p>
+                        </div>
 
-                <div className="mt-6">
-                  <label className="block font-mono text-xs uppercase tracking-[0.16em] text-slate-400 mb-3">
-                    Fase de Ingeniería Requerida
-                  </label>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    {PROJECT_PHASES.map((phase: string) => {
-                      const active = selectedPhase === phase;
-                      return (
-                        <button
-                          key={phase}
-                          type="button"
-                          onClick={() => setSelectedPhase(phase)}
-                          className={`p-4 border text-left text-sm font-semibold flex items-center justify-between transition-all cursor-pointer ${
-                            active
-                              ? "border-[#F59E0B] bg-[#F59E0B]/15 text-white"
-                              : "border-white/10 bg-[#0A1017] hover:border-white/30 text-slate-300"
-                          }`}
-                        >
-                          <span>{phase}</span>
-                          {active && (
-                            <Check className="w-4 h-4 text-[#F59E0B]" />
-                          )}
-                        </button>
-                      );
-                    })}
-                  </div>
+                        <div className="mt-5 flex items-center justify-end">
+                          <span
+                            className={`h-6 w-6 rounded-full flex items-center justify-center ${
+                              active
+                                ? "bg-[#F59E0B] text-[#0F294A]"
+                                : "border border-slate-300"
+                            }`}
+                          >
+                            {active && <Check className="w-4 h-4 stroke-[3]" />}
+                          </span>
+                        </div>
+                      </button>
+                    );
+                  })}
                 </div>
 
                 <div className="mt-8 flex items-center justify-between gap-4">
                   <button
                     type="button"
-                    onClick={() => setConfigStep(1)}
-                    className="font-mono text-xs uppercase tracking-[0.16em] text-slate-400 hover:text-white py-3 cursor-pointer"
+                    onClick={() => setQuoterStep(1)}
+                    className="text-base font-bold text-slate-600 hover:text-[#0F294A] py-2 cursor-pointer"
                   >
                     ← Anterior
                   </button>
                   <button
                     type="button"
-                    onClick={() => setConfigStep(3)}
-                    className="inline-flex items-center gap-2.5 bg-[#10B981] hover:bg-emerald-400 text-[#05090D] px-7 py-3.5 font-mono text-xs font-extrabold uppercase tracking-[0.16em] transition-colors cursor-pointer"
+                    onClick={() => setQuoterStep(3)}
+                    className="inline-flex items-center gap-2.5 bg-[#F59E0B] hover:bg-[#EAB308] text-[#0F294A] px-8 py-4 rounded-xl text-base font-extrabold shadow-md transition-all cursor-pointer"
                   >
-                    <span>Generar Expediente</span>
-                    <ChevronRight className="w-4 h-4" />
+                    <span>Continuar al Envío</span>
+                    <ChevronRight className="w-5 h-5" />
                   </button>
                 </div>
               </div>
             )}
 
-            {/* PASO 3: DATOS DE CONTACTO + ENVÍO MAILTO / COPIAR */}
-            {configStep === 3 && (
-              <div>
-                <h3 className="text-xl sm:text-2xl font-bold text-white">
-                  3. Datos de contacto y envío a Gerencia Técnica
+            {/* PASO 3: ENVÍO DIRECTO QUE SÍ FUNCIONA */}
+            {quoterStep === 3 && (
+              <div className="animate-panel-reveal">
+                <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
+                  3. Completa tus datos para generar tu solicitud
                 </h3>
 
-                <div className="mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div>
-                    <label
-                      htmlFor="geo-contact-person"
-                      className="block font-mono text-[11px] uppercase tracking-[0.14em] text-slate-400 mb-2"
-                    >
-                      Nombre y Cargo
-                    </label>
-                    <input
-                      id="geo-contact-person"
-                      type="text"
-                      value={contactPerson}
-                      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                        setContactPerson(e.target.value)
-                      }
-                      placeholder="Ing. Roberto Silva / Gerente"
-                      className="w-full bg-[#0A1017] border border-white/20 focus:border-[#10B981] focus:outline-none px-4 py-3 text-sm text-white placeholder:text-slate-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="geo-org-name"
-                      className="block font-mono text-[11px] uppercase tracking-[0.14em] text-slate-400 mb-2"
-                    >
-                      Entidad / Consorcio
-                    </label>
-                    <input
-                      id="geo-org-name"
-                      type="text"
-                      value={organizationName}
-                      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                        setOrganizationName(e.target.value)
-                      }
-                      placeholder="Consorcio Vial Sur S.A."
-                      className="w-full bg-[#0A1017] border border-white/20 focus:border-[#10B981] focus:outline-none px-4 py-3 text-sm text-white placeholder:text-slate-500"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="geo-contact-email"
-                      className="block font-mono text-[11px] uppercase tracking-[0.14em] text-slate-400 mb-2"
-                    >
-                      Correo Corporativo
-                    </label>
-                    <input
-                      id="geo-contact-email"
-                      type="email"
-                      value={contactEmail}
-                      onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
-                        setContactEmail(e.target.value)
-                      }
-                      placeholder="rsilva@empresa.com"
-                      className="w-full bg-[#0A1017] border border-white/20 focus:border-[#10B981] focus:outline-none px-4 py-3 text-sm text-white placeholder:text-slate-500"
-                    />
-                  </div>
+                <div className="mt-6">
+                  <label
+                    htmlFor="geo-client-name"
+                    className="block text-base font-bold text-slate-800 mb-2"
+                  >
+                    Nombre / Empresa
+                  </label>
+                  <input
+                    id="geo-client-name"
+                    type="text"
+                    value={clientNameOrCompany}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) =>
+                      setClientNameOrCompany(e.target.value)
+                    }
+                    placeholder="Ej. Ing. Carlos Mendoza / Constructora Vial S.A.C."
+                    className="w-full rounded-2xl bg-[#F8FAFC] border-2 border-slate-200 focus:border-[#0F294A] focus:outline-none px-5 py-4 text-base sm:text-lg text-slate-900"
+                  />
                 </div>
 
-                {/* Ficha Técnica Generada */}
-                <div className="mt-6 bg-[#0A1017] border border-[#10B981]/35 p-5">
-                  <div className="flex items-center justify-between pb-3 border-b border-white/10 font-mono text-xs">
-                    <span className="text-[#10B981] font-bold flex items-center gap-2">
-                      <FileText className="w-4 h-4" />
-                      FICHA TÉCNICA · {dossierCode}
+                {/* Resumen visual */}
+                <div className="mt-6 rounded-2xl bg-[#F1F5F9] border border-slate-200 p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-base">
+                  <div>
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 block">
+                      Obra o Estudio
                     </span>
-                    <span className="text-[#F59E0B]">LISTA PARA ENVÍO</span>
+                    <strong className="text-[#0F294A]">{selectedWorkType}</strong>
                   </div>
-
-                  <pre className="mt-3 font-mono text-xs text-slate-300 whitespace-pre-wrap leading-relaxed">
-                    {buildTechnicalDossierText()}
-                  </pre>
+                  <div>
+                    <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500 block">
+                      Etapa del Proyecto
+                    </span>
+                    <strong className="text-[#0F294A]">{selectedStage}</strong>
+                  </div>
                 </div>
 
-                <div className="mt-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="mt-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <button
                     type="button"
-                    onClick={() => setConfigStep(2)}
-                    className="font-mono text-xs uppercase tracking-[0.16em] text-slate-400 hover:text-white py-3 text-left cursor-pointer"
+                    onClick={() => {
+                      setShowSendPanel(false);
+                      setQuoterStep(2);
+                    }}
+                    className="text-base font-bold text-slate-600 hover:text-[#0F294A] py-2 text-left cursor-pointer"
                   >
-                    ← Modificar parámetros
+                    ← Cambiar etapa
                   </button>
 
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={handleCopyDossier}
-                      className="inline-flex items-center justify-center gap-2 border border-white/25 hover:border-[#10B981] bg-white/[0.03] text-white px-6 py-4 font-mono text-xs font-bold uppercase tracking-[0.14em] transition-colors cursor-pointer"
-                    >
-                      {copiedDossier ? (
-                        <>
-                          <Check className="w-4 h-4 text-[#10B981]" />
-                          <span>Ficha Copiada</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-4 h-4 text-[#10B981]" />
-                          <span>Copiar al Portapapeles</span>
-                        </>
-                      )}
-                    </button>
-
-                    <a
-                      href={buildMailtoHref()}
-                      className="inline-flex items-center justify-center gap-2.5 bg-[#10B981] hover:bg-emerald-400 text-[#05090D] px-7 py-4 font-mono text-xs font-extrabold uppercase tracking-[0.14em] transition-colors"
-                    >
-                      <Mail className="w-4 h-4" />
-                      <span>Enviar a {OFFICIAL_EMAIL}</span>
-                      <ArrowUpRight className="w-4 h-4" />
-                    </a>
-                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowSendPanel(true)}
+                    className="inline-flex items-center justify-center gap-3 bg-[#0F294A] hover:bg-[#173c6b] text-white px-8 py-4 rounded-xl text-base font-extrabold shadow-xl transition-all cursor-pointer"
+                  >
+                    <ClipboardCheck className="w-5 h-5 text-[#F59E0B]" />
+                    <span>Solicitar Cotización Ahora</span>
+                  </button>
                 </div>
+
+                {/* Panel Limpio con 3 Botones Garantizados */}
+                {showSendPanel && (
+                  <div className="animate-panel-reveal mt-8 rounded-2xl bg-slate-50 border-2 border-[#0F294A]/20 p-6 sm:p-8">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-slate-200">
+                      <span className="text-base font-extrabold text-[#0F294A]">
+                        Tu solicitud está lista para enviarse a {OFFICIAL_EMAIL}
+                      </span>
+                      <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+                        3 Opciones Directas
+                      </span>
+                    </div>
+
+                    <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+                      {/* 1. Abrir en Gmail Web */}
+                      <a
+                        href={buildGmailWebUrl()}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-2.5 bg-[#0F294A] hover:bg-[#183d6e] text-white px-5 py-4 rounded-xl text-base font-extrabold shadow-md transition-all text-center"
+                      >
+                        <ExternalLink className="w-5 h-5 text-[#F59E0B] shrink-0" />
+                        <span>Abrir en Gmail Web</span>
+                      </a>
+
+                      {/* 2. Abrir App de Correo */}
+                      <a
+                        href={buildMailtoUrl()}
+                        className="inline-flex items-center justify-center gap-2.5 bg-[#F59E0B] hover:bg-[#EAB308] text-[#0F294A] px-5 py-4 rounded-xl text-base font-extrabold shadow-md transition-all text-center"
+                      >
+                        <Mail className="w-5 h-5 shrink-0" />
+                        <span>Abrir App de Correo</span>
+                      </a>
+
+                      {/* 3. Copiar Solicitud Lista */}
+                      <button
+                        type="button"
+                        onClick={handleCopyRequest}
+                        className={`inline-flex items-center justify-center gap-2.5 px-5 py-4 rounded-xl text-base font-extrabold border-2 transition-all cursor-pointer ${
+                          copiedSuccess
+                            ? "bg-emerald-600 border-emerald-600 text-white"
+                            : "bg-white hover:bg-slate-100 border-slate-300 text-slate-900"
+                        }`}
+                      >
+                        {copiedSuccess ? (
+                          <>
+                            <Check className="w-5 h-5 shrink-0" />
+                            <span>¡Solicitud Copiada!</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-5 h-5 text-[#0F294A] shrink-0" />
+                            <span>Copiar Solicitud Lista</span>
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             )}
           </div>
         </div>
       </section>
 
-      {/* 5. SEDE CORPORATIVA EN SAN ISIDRO & FOOTER */}
-      <section id="sede" className="py-24 bg-[#05090D] border-b border-white/10">
+      {/* 5. SECCIÓN 4 — UBICACIÓN EN SAN ISIDRO + MAPA FUNCIONAL */}
+      <section id="ubicacion" className="py-20 lg:py-24 bg-white">
         <div className="max-w-7xl mx-auto px-5 sm:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            <div className="lg:col-span-5">
-              <span className="font-mono text-xs uppercase tracking-[0.2em] text-[#10B981]">
-                03 // SEDE CORPORATIVA
-              </span>
-              <h2 className="mt-3 text-3xl sm:text-5xl font-extrabold tracking-tight text-white">
-                San Isidro, Lima.
-              </h2>
-              <p className="mt-4 text-sm sm:text-base text-slate-400 leading-relaxed">
-                Centro financiero de Lima. Atención a entidades públicas,
-                concesionarias y consorcios internacionales previa coordinación.
-              </p>
+          <div className="bg-[#0F294A] text-white rounded-3xl overflow-hidden shadow-2xl grid grid-cols-1 lg:grid-cols-12">
+            {/* Tarjeta Luminosa en Blanco / Azul Marino */}
+            <div className="lg:col-span-5 p-8 sm:p-12 flex flex-col justify-between bg-white text-slate-900 border border-slate-200 lg:border-r-0 rounded-t-3xl lg:rounded-tr-none lg:rounded-l-3xl">
+              <div>
+                <span className="inline-flex items-center gap-2 bg-amber-100 text-[#0F294A] px-3.5 py-1.5 rounded-full text-xs font-extrabold uppercase tracking-wider">
+                  <Building2 className="w-4 h-4 text-[#F59E0B]" />
+                  Sede Principal · San Isidro
+                </span>
 
-              <div className="mt-8 space-y-5 border-t border-white/10 pt-7">
-                <div className="flex items-start gap-3.5">
-                  <Building2 className="w-5 h-5 text-[#10B981] shrink-0 mt-0.5" />
-                  <div>
-                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-slate-400">
-                      DIRECCIÓN OFICIAL
-                    </p>
-                    <p className="mt-1 text-sm sm:text-base text-white font-medium">
-                      {HQ_ADDRESS}
-                    </p>
+                <h2 className="mt-4 text-3xl sm:text-4xl font-extrabold text-[#0F294A] tracking-tight">
+                  Oficina Central en Lima
+                </h2>
+
+                <div className="mt-7 space-y-5">
+                  <div className="flex items-start gap-3.5">
+                    <MapPin className="w-6 h-6 text-[#F59E0B] shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                        Dirección Oficial
+                      </p>
+                      <p className="mt-1 text-base sm:text-lg font-bold text-slate-900">
+                        {OFFICE_ADDRESS}
+                      </p>
+                    </div>
                   </div>
-                </div>
 
-                <div className="flex items-start gap-3.5">
-                  <Mail className="w-5 h-5 text-[#F59E0B] shrink-0 mt-0.5" />
-                  <div>
-                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-slate-400">
-                      CORREO INSTITUCIONAL
-                    </p>
-                    <a
-                      href={`mailto:${OFFICIAL_EMAIL}`}
-                      className="mt-1 inline-block text-sm sm:text-base text-white hover:text-[#10B981] font-medium transition-colors"
-                    >
-                      {OFFICIAL_EMAIL}
-                    </a>
+                  <div className="flex items-start gap-3.5">
+                    <Mail className="w-6 h-6 text-[#F59E0B] shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                        Correo Corporativo
+                      </p>
+                      <a
+                        href={`mailto:${OFFICIAL_EMAIL}`}
+                        className="mt-1 inline-block text-base sm:text-lg font-bold text-[#0F294A] hover:text-[#F59E0B] transition-colors"
+                      >
+                        {OFFICIAL_EMAIL}
+                      </a>
+                    </div>
                   </div>
-                </div>
 
-                <div className="flex items-start gap-3.5">
-                  <ShieldCheck className="w-5 h-5 text-[#10B981] shrink-0 mt-0.5" />
-                  <div>
-                    <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-slate-400">
-                      ESTÁNDARES DE CALIDAD
-                    </p>
-                    <p className="mt-1 text-sm text-slate-300">
-                      Consultoría de Ingeniería Civil, Transporte, Hidráulica y Medio Ambiente
-                    </p>
+                  <div className="flex items-start gap-3.5">
+                    <ShieldCheck className="w-6 h-6 text-[#F59E0B] shrink-0 mt-0.5" />
+                    <div>
+                      <p className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
+                        Consultoría de Ingeniería
+                      </p>
+                      <p className="mt-1 text-base text-slate-600">
+                        Estudios, expedientes técnicos y supervisión de obras en
+                        todo el Perú.
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-8">
+              <div className="mt-8 pt-6 border-t border-slate-200">
                 <a
-                  href={GOOGLE_MAPS_LINK}
+                  href={GOOGLE_MAPS_URL}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2.5 bg-[#10B981] hover:bg-emerald-400 text-[#05090D] px-6 py-3.5 font-mono text-xs font-extrabold uppercase tracking-[0.15em] transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-2.5 bg-[#0F294A] hover:bg-[#173c6b] text-white px-6 py-4 rounded-xl text-base font-extrabold transition-colors"
                 >
-                  <MapPin className="w-4 h-4" />
+                  <MapPin className="w-5 h-5 text-[#F59E0B]" />
                   <span>Abrir en Google Maps</span>
-                  <ArrowUpRight className="w-4 h-4" />
+                  <ArrowUpRight className="w-5 h-5" />
                 </a>
               </div>
             </div>
 
             {/* Mapa Funcional Google Maps */}
-            <div className="lg:col-span-7">
-              <div className="bg-[#0A1017] border border-white/15 p-3 shadow-2xl">
-                <div className="flex items-center justify-between px-2 pb-2.5 font-mono text-[10px] text-slate-400">
-                  <span>COORDENADAS // SAN ISIDRO · LIMA</span>
-                  <span className="text-[#10B981]">EDIFICIO PLATINUM / WEWORK</span>
-                </div>
-                <div className="w-full h-80 sm:h-[380px] bg-slate-900 overflow-hidden">
-                  <iframe
-                    title="Ubicación Geoconsult S.A. - Calle Coronel Andrés Reyes 338, San Isidro"
-                    src={GOOGLE_MAPS_EMBED}
-                    className="w-full h-full border-0 grayscale contrast-125 opacity-90"
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                  />
-                </div>
-              </div>
+            <div className="lg:col-span-7 min-h-[360px] lg:min-h-[460px] bg-slate-200">
+              <iframe
+                title="Ubicación Geoconsult S.A. - Calle Coronel Andrés Reyes 338, Edificio Platinum, San Isidro"
+                src={GOOGLE_MAPS_EMBED}
+                className="w-full h-full min-h-[360px] lg:min-h-[460px] border-0"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+              />
             </div>
           </div>
         </div>
       </section>
 
-      {/* FOOTER INDUSTRIAL */}
-      <footer className="bg-[#05090D] py-12 px-5 sm:px-8">
+      {/* FOOTER CON CRÉDITO OBLIGATORIO CUATROWEB */}
+      <footer className="bg-[#0F294A] text-white py-12 px-5 sm:px-8">
         <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-white/10">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-8 border-b border-white/15">
             <div className="flex items-center gap-3">
-              <div className="h-8 w-8 bg-[#10B981]/15 border border-[#10B981]/60 flex items-center justify-center text-[#10B981]">
-                <Scale className="w-4 h-4" />
+              <div className="h-10 w-10 rounded-xl bg-white/10 flex items-center justify-center text-[#F59E0B]">
+                <Compass className="w-5 h-5" />
               </div>
               <div>
-                <p className="font-extrabold text-white text-base tracking-tight">
+                <p className="font-extrabold text-white text-lg">
                   GEOCONSULT S.A. – Ingenieros Consultores
                 </p>
-                <p className="font-mono text-[11px] text-slate-400 mt-0.5">
-                  {HQ_ADDRESS}
-                </p>
+                <p className="text-sm text-slate-300 mt-0.5">{OFFICE_ADDRESS}</p>
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-5 font-mono text-xs text-slate-300">
+            <div className="text-sm font-semibold text-slate-200">
               <a
                 href={`mailto:${OFFICIAL_EMAIL}`}
-                className="hover:text-[#10B981] transition-colors"
+                className="hover:text-[#F59E0B] transition-colors"
               >
                 {OFFICIAL_EMAIL}
               </a>
-              <span className="text-white/20">|</span>
-              <span className="text-[#F59E0B]">DESDE 1992</span>
             </div>
           </div>
 
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 font-mono text-xs text-slate-500">
+          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-300">
             <p>
               © {new Date().getFullYear()} Geoconsult S.A. Todos los derechos
               reservados.
@@ -1429,10 +1477,10 @@ export function EngineeringPage() {
             <p>
               Diseñado por{" "}
               <a
-                href="https://cuatroweb.com/"
+                href="https://cuatroweb.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#10B981] hover:text-emerald-300 underline font-bold transition-colors"
+                className="font-semibold text-amber-500 underline"
               >
                 CuatroWeb
               </a>
